@@ -181,6 +181,13 @@ body{padding-bottom:72px}
       </div>
       <p class="small" id="nfMsg" aria-live="polite" style="margin:8px 0 0"></p>
     </div>
+    <div class="box proj">
+      <h2>Salvar projeto</h2>
+      <p class="small" style="margin:0 0 10px">Guarde um arquivo com todos os lançamentos, valores, nome e o anexo. Serve de backup e para passar o CFF para outro celular. Salve no Google Drive, no iCloud ou mande para você mesmo no WhatsApp.</p>
+      <input type="file" id="projArq" accept=".json,.cff,application/json" hidden>
+      <div class="acts" style="margin:0"><button class="primary" id="projSalva">Salvar projeto</button><button id="projAbre">Abrir projeto</button><button id="projDesfaz" hidden>Desfazer abertura</button></div>
+      <p class="small" id="projMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
     <div class="box per">
       <h2>Período da imagem</h2>
       <p class="small" style="margin:0 0 8px">A imagem e o resumo sempre mostram 30 dias a partir desta data.</p>
@@ -580,6 +587,52 @@ $('tNF').addEventListener('click',()=>setTipo('nf',true));$('tCP').addEventListe
 try{const v=JSON.parse(localStorage.getItem(NFK)||'null');if(v&&v.src){$('nfNum').value=v.num||'';setTipo(v.tipo||'nf',false);defineNF(v.src,false)}}catch(e){}
 
 let dl=null,arqPronto=null;
+// ---------- salvar / abrir projeto ----------
+function hojeStr(){const h=new Date();return h.getFullYear()+'-'+pad(h.getMonth()+1)+'-'+pad(h.getDate())}
+function pacote(){let anexo=null;try{anexo=JSON.parse(localStorage.getItem(NFK)||'null')}catch(e){}
+  return {app:'CFF',formato:1,salvoEm:new Date().toISOString(),cfg,meses,anexo}}
+async function entregaArquivo(blob,nome,titulo){
+  if(NATIVO){
+    const b64=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
+    const w=await Cap.Filesystem.writeFile({path:nome,data:b64,directory:'CACHE'});
+    await Cap.Share.share({title:titulo,files:[w.uri],dialogTitle:titulo});return 'compartilhado';
+  }
+  const arq=new File([blob],nome,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],title:titulo});return 'compartilhado'}
+  if(dl){await dl.save({filename:nome,data:blob});return 'salvo'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();return 'salvo';
+}
+$('projSalva').addEventListener('click',async()=>{
+  const n=Object.values(meses).reduce((s,m)=>s+Object.keys(m.dias||{}).length,0);
+  const blob=new Blob([JSON.stringify(pacote())],{type:'application/json'});
+  const nome='CFF-projeto-'+hojeStr()+'.json';
+  try{const r=await entregaArquivo(blob,nome,'Projeto CFF');$('projMsg').textContent=`Projeto ${r} (${n} dia${n===1?'':'s'} com lançamento). Guarde o arquivo ${nome}.`}
+  catch(e){if(e&&(e.name==='AbortError'||String(e).toLowerCase().includes('cancel')))return;$('projMsg').textContent='Não consegui salvar o arquivo neste aparelho.'}
+});
+let antesAbrir=null;
+$('projAbre').addEventListener('click',()=>$('projArq').click());
+$('projArq').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(err){$('projMsg').textContent='Esse arquivo não é um projeto do CFF.';return}
+  if(!d||d.app!=='CFF'||!d.meses||!d.cfg){$('projMsg').textContent='Esse arquivo não é um projeto do CFF.';return}
+  antesAbrir=JSON.parse(JSON.stringify(pacote()));
+  aplicaPacote(d);
+  const n=Object.values(d.meses).reduce((s,m)=>s+Object.keys(m.dias||{}).length,0);
+  const quando=d.salvoEm?new Date(d.salvoEm).toLocaleDateString('pt-BR'):'';
+  $('projMsg').textContent=`Projeto aberto${quando?' (salvo em '+quando+')':''}: ${n} dia${n===1?'':'s'} com lançamento.`;
+  $('projDesfaz').hidden=false;
+});
+$('projDesfaz').addEventListener('click',()=>{if(!antesAbrir)return;aplicaPacote(antesAbrir);antesAbrir=null;$('projDesfaz').hidden=true;$('projMsg').textContent='Voltou para como estava antes de abrir.'});
+function aplicaPacote(d){
+  cfg={precos:Object.assign({a:25,j:30,e:150,t:20},d.cfg.precos||{}),titulo:d.cfg.titulo||''};
+  for(const k of Object.keys(meses))delete meses[k];
+  for(const k of Object.keys(d.meses))meses[k]={dias:Object.assign({},d.meses[k].dias||{})};
+  salvaLocal();
+  if(db){salva('cfg');for(const k of Object.keys(meses)){lidos[k]=true;salva(k)}}
+  try{if(d.anexo&&d.anexo.src){localStorage.setItem(NFK,JSON.stringify(d.anexo));$('nfNum').value=d.anexo.num||'';setTipo(d.anexo.tipo||'nf',false);defineNF(d.anexo.src,false)}
+      else{localStorage.removeItem(NFK);nf=null;$('nfBox').hidden=true;$('nfRem').hidden=true;$('nfBtn').textContent='Anexar';$('nfNum').value=''}}catch(e){}
+  render();
+}
 const WEBAPP=!window.claude&&location.protocol==='https:';
 if(WEBAPP&&navigator.share){$('exp').textContent='Enviar imagem pelo WhatsApp';$('copia').textContent='Enviar resumo em texto';$('barraB').textContent='Enviar'}
 $('shareBtn').addEventListener('click',async()=>{if(!arqPronto)return;try{await navigator.share({files:[arqPronto],title:'Fechamento CFF'});$('shareBtn').hidden=true}catch(e){}});

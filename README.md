@@ -49,4 +49,5 @@ Edite `www/index.html` e envie para a `main`. Uma nova versão é gerada automat
 - Plugins: `@capacitor/share` e `@capacitor/filesystem`, para enviar a imagem e o resumo direto pelo menu de compartilhar do Android (WhatsApp).
 - O leitor de PDF (pdf.js) já vem dentro do app e funciona sem internet.
 - Ícone, ícone adaptável e tela de abertura são gerados a partir da pasta `assets/`.
-- Os dados ficam salvos no próprio celular.
+- Os dados ficam salvos no próprio celular. Use **Salvar projeto** no app para fazer backup (arquivo `CFF-projeto-AAAA-MM-DD.json`) e **Abrir projeto** para restaurar ou passar para outro aparelho.
+- Versão para iPhone (site-app): https://lhdfmapadepalco3d-byte.github.io/CFF---CONTROLE-FINANCEIRO-PARA-FREELANCERS/ — no Safari, Compartilhar → Adicionar à Tela de Início. Ela se atualiza sozinha a cada envio para a `main`.
