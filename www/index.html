@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CFF">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.6));--line:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.6));--card:light-dark(#fff,#2c2c2e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--ac:light-dark(#007aff,#0a84ff);--tint:light-dark(rgba(0,122,255,.10),rgba(10,132,255,.22));--a:#34c759;--j:#5856d6;--e:#ff3b30;--t:#ff9500}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.6));--line:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.6));--card:light-dark(#fff,#2c2c2e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--ac:light-dark(#007aff,#0a84ff);--tint:light-dark(rgba(0,122,255,.10),rgba(10,132,255,.22));--a:#34c759;--j:#5856d6;--e:#ff3b30;--t:#ff9500;--v:#30b0c7}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em;overflow-x:clip}
@@ -64,7 +64,7 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 .modo{margin-top:10px}.modo #modo.on{background:var(--ac);color:#fff}
 .vt{margin-top:auto;font-size:11px;font-weight:800;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:clip}
 .c{font-size:11px;line-height:16px;color:#fff;border-radius:4px;padding:0 4px;font-weight:800}
-.ca{background:var(--a)}.cj{background:var(--j)}.ce{background:var(--e)}.ct{background:var(--t)}
+.ca{background:var(--a)}.cj{background:var(--j)}.ce{background:var(--e)}.ct{background:var(--t)}.cv{background:var(--v)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mute)}
 </style>
 <div class="top">
@@ -89,7 +89,7 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
   <section>
     <div class="wk"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
     <div class="grid" id="grid" style="margin-top:4px"></div>
-    <div class="legend"><span><span class="c ca">A</span> Almoço</span><span><span class="c cj">J</span> Janta</span><span><span class="c ct">T</span> Transporte</span><span><span class="c ce">Tb</span> Trabalho</span><span id="dica">Toque num dia para editar</span></div>
+    <div class="legend"><span><span class="c ca">A</span> Almoço</span><span><span class="c cj">J</span> Janta</span><span><span class="c ct">I</span> Transporte ida</span><span><span class="c cv">V</span> Transporte volta</span><span><span class="c ce">Tb</span> Trabalho</span><span id="dica">Toque num dia para editar</span></div>
     <div class="acts modo"><button id="modo">Selecionar vários dias</button><button id="uteis" hidden>Seg a sex</button><button id="todos" hidden>Todos</button><button id="nenhum" hidden>Nenhum</button></div>
   </section>
 
@@ -129,7 +129,8 @@ body{padding-bottom:72px}
       <h2>Tabela de valores</h2>
       <div class="row"><label><span class="dot" style="background:var(--a)"></span>Almoço</label><input id="pa" inputmode="decimal" aria-label="Valor do almoço"><span class="small">por unidade</span></div>
       <div class="row"><label><span class="dot" style="background:var(--j)"></span>Janta</label><input id="pj" inputmode="decimal" aria-label="Valor da janta"><span class="small">por unidade</span></div>
-      <div class="row"><label><span class="dot" style="background:var(--t)"></span>Transporte</label><input id="pt" inputmode="decimal" aria-label="Valor do transporte"><span class="small">por unidade</span></div>
+      <div class="row"><label><span class="dot" style="background:var(--t)"></span>Transporte ida</label><input id="pt" inputmode="decimal" aria-label="Valor do transporte de ida"><span class="small">por unidade</span></div>
+      <div class="row"><label><span class="dot" style="background:var(--v)"></span>Transporte volta</label><input id="pv" inputmode="decimal" aria-label="Valor do transporte de volta"><span class="small">por unidade</span></div>
       <div class="row"><label><span class="dot" style="background:var(--e)"></span>Trabalho</label><input id="pe" inputmode="decimal" aria-label="Valor do trabalho"><span class="small">por unidade</span></div>
       <p class="small" style="margin:4px 0 0">Valores iniciais são exemplos, troque pelos seus. Mudar aqui atualiza os dias que usam o valor da tabela.</p>
     </div>
@@ -218,7 +219,7 @@ body{padding-bottom:72px}
 <script>
 {
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const IT=[{k:'a',l:'A',nome:'Almoço',cur:'Almoço',cor:'#34c759'},{k:'j',l:'J',nome:'Janta',cur:'Janta',cor:'#5856d6'},{k:'t',l:'T',nome:'Transporte',cur:'Transp.',cor:'#ff9500'},{k:'e',l:'Tb',nome:'Trabalho',cur:'Trabalho',cor:'#ff3b30'}];
+const IT=[{k:'a',l:'A',nome:'Almoço',cur:'Almoço',cor:'#34c759'},{k:'j',l:'J',nome:'Janta',cur:'Janta',cor:'#5856d6'},{k:'t',l:'I',nome:'Transporte ida',cur:'Ida',cor:'#ff9500'},{k:'v',l:'V',nome:'Transporte volta',cur:'Volta',cor:'#30b0c7'},{k:'e',l:'Tb',nome:'Trabalho',cur:'Trabalho',cor:'#ff3b30'}];
 const $=id=>document.getElementById(id);
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num=s=>{const v=parseFloat(String(s).replace(/\./g,'').replace(',','.'));return isFinite(v)?v:0};
@@ -227,7 +228,7 @@ const pad=n=>String(n).padStart(2,'0');
 const curto=v=>'R$'+(v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':Math.round(v));
 const hoje=new Date();
 let ano=hoje.getFullYear(),mes=hoje.getMonth(),selD=hoje.getDate();
-let cfg={precos:{a:25,j:30,e:150,t:20},titulo:''};
+let cfg={precos:{a:25,j:30,e:150,t:20,v:20},titulo:''};
 const meses={};      // ym -> {dias:{}}
 const lidos={};      // ym -> true quando o banco respondeu
 let undo=null;
@@ -476,12 +477,16 @@ function totaisPer(p){const t={};for(const it of IT)t[it.k]={q:0,v:0};
 $('ini').addEventListener('input',()=>{mostraFim();carregaPeriodo()});
 
 function desenha(){
-  const W=1080,P=36,cw=(W-P*2)/7,ch=178;
+  const W=1080,P=36,cw=(W-P*2)/7,ch=204;
   const p=periodo(),prim=p[0].getDay();
   const linhas=Math.ceil((prim+NDIAS)/7),gy=230,ty=gy+40+linhas*ch+30;
   const lista=p.filter(dt=>{const r=diaDe(dt);return IT.some(it=>r[it.k]>0)||r.obs});
-  const dy=ty+380;
-  const H0=dy+(lista.length?70+lista.reduce((s,dt)=>s+(diaDe(dt).obs?84:56),0):0)+30;
+  const dy=ty+424;
+  const mx=document.createElement('canvas').getContext('2d');mx.font='600 22px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  const LIM=W-P-200,X0=P+190;
+  const quebra=r=>{const ls=[[]];let xx=X0;for(const it of IT){const q=r[it.k]||0;if(!q)continue;const tx=q+' '+it.nome.toLowerCase();const w=mx.measureText(tx).width+46;if(xx+w-26>LIM&&ls[ls.length-1].length){ls.push([]);xx=X0}ls[ls.length-1].push([it,tx]);xx+=w}return ls};
+  const altura=dt=>{const r=diaDe(dt);return 56+(quebra(r).length-1)*30+(r.obs?28:0)};
+  const H0=dy+(lista.length?70+lista.reduce((s,dt)=>s+altura(dt),0):0)+30;
   const usaNF=!!nf&&$('nfInc').checked,alto=nf&&nf.height/nf.width>1.6,nfW=usaNF?Math.min(W-P*2,alto?560:W-P*2,Math.max(420,nf.width)):0,nfH=usaNF?Math.round(nfW*nf.height/nf.width):0,nfX=Math.round((W-nfW)/2);
   const H=H0+(usaNF?110+nfH+30:0);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -518,7 +523,7 @@ function desenha(){
     x.fillStyle='#1c1c1e';x.textAlign='left';x.fillText(`${it.nome}: ${t[it.k].q}`,P+34,y);
     x.textAlign='right';x.fillText(brl(t[it.k].v),W-P,y);x.textAlign='left';
     x.fillStyle='#d8d8dd';x.fillRect(P,y+14,W-P*2,2)});
-  const gy2=ty+244;
+  const gy2=ty+288;
   x.fillStyle='#007aff';x.beginPath();x.roundRect(P,gy2,W-P*2,96,18);x.fill();
   x.fillStyle='#fff';x.font=F(700,30);x.fillText('Total',P+24,gy2+60);
   x.font=F(800,50);x.textAlign='right';x.fillText(brl(t.g),W-P-24,gy2+66);x.textAlign='left';
@@ -530,7 +535,7 @@ function desenha(){
       x.fillStyle='#1c1c1e';x.font=F(800,24);x.fillText(dstr(dt)+' '+sem,P,y);
       x.textAlign='right';x.fillText(brl(totDia(r)),W-P,y);x.textAlign='left';
       x.font=F(600,22);let xx=P+190;
-      for(const it of IT){const q=r[it.k]||0;if(!q)continue;const tx=q+' '+it.nome.toLowerCase();x.fillStyle=it.cor;x.fillRect(xx,y-16,14,14);x.fillStyle='#1c1c1e';x.fillText(tx,xx+20,y);xx+=x.measureText(tx).width+46}
+      quebra(r).forEach((ln,li)=>{let xx=X0;for(const [it,tx] of ln){x.fillStyle=it.cor;x.fillRect(xx,y-16+li*30,14,14);x.fillStyle='#1c1c1e';x.fillText(tx,xx+20,y+li*30);xx+=x.measureText(tx).width+46}});y+=(quebra(r).length-1)*30;
       if(r.obs){x.fillStyle='#6e6e73';x.font=F(600,20);let o=r.obs;while(x.measureText(o).width>W-P*2-190&&o.length>3)o=o.slice(0,-2);if(o!==r.obs)o+='…';x.fillText(o,P+190,y+30);y+=28}
       x.fillStyle='#d8d8dd';x.fillRect(P,y+18,W-P*2,2);y+=56}
   }
@@ -624,7 +629,7 @@ $('projArq').addEventListener('change',async e=>{
 });
 $('projDesfaz').addEventListener('click',()=>{if(!antesAbrir)return;aplicaPacote(antesAbrir);antesAbrir=null;$('projDesfaz').hidden=true;$('projMsg').textContent='Voltou para como estava antes de abrir.'});
 function aplicaPacote(d){
-  cfg={precos:Object.assign({a:25,j:30,e:150,t:20},d.cfg.precos||{}),titulo:d.cfg.titulo||''};
+  cfg={precos:Object.assign({a:25,j:30,e:150,t:20,v:20},d.cfg.precos||{}),titulo:d.cfg.titulo||''};
   for(const k of Object.keys(meses))delete meses[k];
   for(const k of Object.keys(d.meses))meses[k]={dias:Object.assign({},d.meses[k].dias||{})};
   salvaLocal();
