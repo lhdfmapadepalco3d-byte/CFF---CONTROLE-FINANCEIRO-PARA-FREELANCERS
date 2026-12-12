@@ -1,6 +1,6 @@
 // CFF — funciona sem internet. Mude a versão a cada atualização.
-const V='cff-v5';
-const ARQ=['./','index.html','manifest.webmanifest','pdf.min.js','pdf.worker.min.js','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const V='cff-v6';
+const ARQ=['./','index.html','manifest.webmanifest','pdf.min.js','pdf.worker.min.js','icon-192.png','icon-512.png','apple-touch-icon.png','qrcode.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

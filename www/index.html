@@ -65,6 +65,12 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 .vt{margin-top:auto;font-size:11px;font-weight:800;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:clip}
 .c{font-size:11px;line-height:16px;color:#fff;border-radius:4px;padding:0 4px;font-weight:800}
 .ca{background:var(--a)}.cj{background:var(--j)}.ce{background:var(--e)}.ct{background:var(--t)}.cv{background:var(--v)}
+.cliRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:520px}
+.cliL{grid-column:1/-1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:0 0 0 12px;min-height:44px}
+.cliL span{font-size:13px;color:#b9cbe6;font-weight:600}
+.cliL select{flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;padding:0 8px}
+.cliL select option{color:#1c1c1e}
+.cliPan{max-width:520px;margin-top:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mute)}
 </style>
 <div class="top">
@@ -72,7 +78,13 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
     <div class="marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a9bff"/><stop offset="1" stop-color="#0051d5"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg)"/><rect x="7" y="11" width="34" height="30" rx="6" fill="#fff"/><path d="M7 19h34" stroke="#0051d5" stroke-width="2.5"/><path d="M16 7v8M32 7v8" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><text x="24" y="35.5" text-anchor="middle" font-size="14" font-weight="900" letter-spacing="-.3" fill="#0051d5" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">CFF</text></svg><span><b class="cff">CFF</b>Controle financeiro<br>para freelancers</span></div>
     <h1>Almoço, Janta, Transporte e Trabalho</h1>
     <p class="sub2">Marque o dia, veja o total na hora e envie o fechamento pelo WhatsApp.</p>
-    <input id="titulo" placeholder="Seu nome ou do cliente" aria-label="Nome que aparece na imagem" style="max-width:420px">
+    <div class="cliRow"><label class="cliL"><span>Cliente</span><select id="cli" aria-label="Cliente atual"></select></label><button id="cliNovo">+ Cliente</button><button id="cliEd">Editar</button></div>
+    <div id="cliPan" class="cliPan" hidden>
+      <input id="cliNome" placeholder="Nome do cliente" aria-label="Nome do cliente">
+      <div class="acts"><button class="primary" id="cliOk">Salvar</button><button id="cliX">Cancelar</button><button id="cliDel">Excluir cliente</button></div>
+      <p class="small" id="cliMsg" aria-live="polite" style="margin:6px 0 0;color:#cfe0ff"></p>
+    </div>
+    <input id="titulo" placeholder="Seu nome (sai no fechamento)" aria-label="Seu nome" style="max-width:420px;margin-top:10px">
   </div>
   <div class="nav">
     <button id="prev" aria-label="Mês anterior">‹</button>
@@ -114,6 +126,12 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 .nf #nfPrev{display:block;width:100%;max-height:260px;object-fit:contain;background:var(--fill);border-radius:12px;margin:12px 0 10px}
 .seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}.seg button{flex:1;min-height:40px;background:transparent;font-size:14px;padding:0 6px}.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--ac)}
+.recTot{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.recTot b{font-size:30px;color:var(--ac);font-weight:800}
+.recI{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.recI b{display:block}.recI .small{display:block}.recI.pago b{color:var(--mute);text-decoration:line-through}
+.recI .bt{display:flex;gap:6px}.recI button{min-height:40px;font-size:14px;padding:0 10px}.recI .ok{background:#34c759;color:#fff}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.fl select{min-height:44px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .perl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .perl b{color:var(--ac);white-space:nowrap}
 .sub{display:block;font-size:13px;font-weight:600;color:var(--mute)}
@@ -126,13 +144,13 @@ body{padding-bottom:72px}
 </style>
   <section>
     <div class="box">
-      <h2>Tabela de valores</h2>
+      <h2>Tabela de valores <span class="small" id="tabCli"></span></h2>
       <div class="row"><label><span class="dot" style="background:var(--a)"></span>Almoço</label><input id="pa" inputmode="decimal" aria-label="Valor do almoço"><span class="small">por unidade</span></div>
       <div class="row"><label><span class="dot" style="background:var(--j)"></span>Janta</label><input id="pj" inputmode="decimal" aria-label="Valor da janta"><span class="small">por unidade</span></div>
       <div class="row"><label><span class="dot" style="background:var(--t)"></span>Transporte ida</label><input id="pt" inputmode="decimal" aria-label="Valor do transporte de ida"><span class="small">por unidade</span></div>
       <div class="row"><label><span class="dot" style="background:var(--v)"></span>Transporte volta</label><input id="pv" inputmode="decimal" aria-label="Valor do transporte de volta"><span class="small">por unidade</span></div>
       <div class="row"><label><span class="dot" style="background:var(--e)"></span>Trabalho</label><input id="pe" inputmode="decimal" aria-label="Valor do trabalho"><span class="small">por unidade</span></div>
-      <p class="small" style="margin:4px 0 0">Valores iniciais são exemplos, troque pelos seus. Mudar aqui atualiza os dias que usam o valor da tabela.</p>
+      <p class="small" style="margin:4px 0 0">Vale para os próximos lançamentos deste cliente. Os dias já lançados guardam o valor da época.</p>
     </div>
 
     <div class="box" id="dia">
@@ -182,6 +200,23 @@ body{padding-bottom:72px}
       </div>
       <p class="small" id="nfMsg" aria-live="polite" style="margin:8px 0 0"></p>
     </div>
+    <div class="box rec">
+      <h2>A receber</h2>
+      <div class="recTot"><b id="recV">R$ 0,00</b><span class="small" id="recQ"></span></div>
+      <div id="recLista"></div>
+      <div class="acts"><button id="recReg">Registrar o período da imagem</button></div>
+      <p class="small" style="margin:8px 0 0">Todo fechamento enviado entra aqui sozinho. Marque como pago quando o cliente pagar.</p>
+    </div>
+    <div class="box pixb">
+      <h2>Pix para receber</h2>
+      <p class="small" style="margin:0 0 10px">Com a sua chave, o fechamento sai com QR Code e Pix copia e cola já no valor total. O cliente paga na hora.</p>
+      <label class="fl">Tipo de chave<select id="pixTipo"><option value="cel">Celular</option><option value="cpf">CPF ou CNPJ</option><option value="email">E-mail</option><option value="aleat">Chave aleatória</option></select></label>
+      <input id="pixChave" placeholder="Sua chave Pix" aria-label="Chave Pix" autocomplete="off">
+      <input id="pixNome" placeholder="Nome de quem recebe" aria-label="Nome de quem recebe" style="margin-top:8px">
+      <input id="pixCid" placeholder="Cidade" aria-label="Cidade" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="pixInc" checked> Incluir o Pix no fechamento</label>
+      <p class="small" id="pixMsg" aria-live="polite" style="margin:4px 0 0"></p>
+    </div>
     <div class="box proj">
       <h2>Salvar projeto</h2>
       <p class="small" style="margin:0 0 10px">Guarde um arquivo com todos os lançamentos, valores, nome e o anexo. Serve de backup e para passar o CFF para outro celular. Salve no Google Drive, no iCloud ou mande para você mesmo no WhatsApp.</p>
@@ -228,21 +263,43 @@ const pad=n=>String(n).padStart(2,'0');
 const curto=v=>'R$'+(v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':Math.round(v));
 const hoje=new Date();
 let ano=hoje.getFullYear(),mes=hoje.getMonth(),selD=hoje.getDate();
-let cfg={precos:{a:25,j:30,e:150,t:20,v:20},titulo:''};
+const PADRAO={a:25,j:30,e:150,t:20,v:20};
+let cfg={titulo:'',clientes:[{id:'c1',nome:'Cliente principal',precos:Object.assign({},PADRAO)}],cli:'c1',fech:[],pix:{tipo:'cel',chave:'',nome:'',cidade:'',inc:true}};
+// deixa cfg no formato atual (vários clientes) e liga cfg.precos ao cliente escolhido
+function normaliza(c){
+  c=c||{};
+  const n={titulo:c.titulo||'',clientes:Array.isArray(c.clientes)&&c.clientes.length?c.clientes:[{id:'c1',nome:'Cliente principal',precos:Object.assign({},PADRAO,c.precos||{})}],
+    cli:c.cli,fech:Array.isArray(c.fech)?c.fech:[],pix:Object.assign({tipo:'cel',chave:'',nome:'',cidade:'',inc:true},c.pix||{})};
+  for(const k of n.clientes)k.precos=Object.assign({},PADRAO,k.precos||{});
+  if(!n.clientes.some(k=>k.id===n.cli))n.cli=n.clientes[0].id;
+  n.precos=n.clientes.find(k=>k.id===n.cli).precos;
+  return n;
+}
+const cliAtual=()=>cfg.clientes.find(k=>k.id===cfg.cli);
+const cfgDoc=()=>({titulo:cfg.titulo,clientes:cfg.clientes,cli:cfg.cli,fech:cfg.fech,pix:cfg.pix});
+const pref=id=>id==='c1'?'':id+'_';
+const mk=(y,m0)=>pref(cfg.cli)+y+'-'+pad(m0+1);
+const cliDaChave=k=>{const i=k.indexOf('_');return i<0?'c1':k.slice(0,i)};
+// congela o preço de cada item lançado (dados antigos ganham o valor da tabela do cliente)
+function congela(k){
+  const m=meses[k];if(!m)return false;const c=cfg.clientes.find(x=>x.id===cliDaChave(k));const pr=(c||cliAtual()).precos;let mud=false;
+  for(const d in m.dias){const r=m.dias[d];for(const it of IT)if(r[it.k]>0&&r['v'+it.k]==null){r['v'+it.k]=pr[it.k];mud=true}}
+  return mud;
+}
 const meses={};      // ym -> {dias:{}}
 const lidos={};      // ym -> true quando o banco respondeu
 let undo=null;
 let multi=false;const msel=new Set();const mq={};
 let db=null,base=null;
 
-const ym=()=>ano+'-'+pad(mes+1);
+const ym=()=>mk(ano,mes);
 const M=()=>meses[ym()]||(meses[ym()]={dias:{}});
 const preco=(d,k)=>d&&d['v'+k]!=null?d['v'+k]:cfg.precos[k];
 
 // ---------- armazenamento local (reserva) ----------
 const LS='cal-refeicoes-v1';
-try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){if(s.cfg)cfg={precos:Object.assign({},cfg.precos,s.cfg.precos||{}),titulo:s.cfg.titulo||''};Object.assign(meses,s.meses||{})}}catch(e){}
-function salvaLocal(){try{localStorage.setItem(LS,JSON.stringify({cfg,meses}))}catch(e){}}
+function salvaLocal(){try{localStorage.setItem(LS,JSON.stringify({cfg:cfgDoc(),meses}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){cfg=normaliza(s.cfg);Object.assign(meses,s.meses||{});let m=false;for(const k in meses)m=congela(k)||m;if(m||!(s.cfg&&s.cfg.clientes))salvaLocal()}else cfg=normaliza(cfg)}catch(e){cfg=normaliza(cfg)}
 
 const timers={};
 function salva(qual){
@@ -251,7 +308,7 @@ function salva(qual){
   clearTimeout(timers[qual]);
   timers[qual]=setTimeout(async()=>{
     try{
-      if(qual==='cfg')await db.doc(base+'/config').set({precos:cfg.precos,titulo:cfg.titulo});
+      if(qual==='cfg')await db.doc(base+'/config').set(cfgDoc());
       else if(lidos[qual])await db.doc(base+'/m-'+qual).set({dias:meses[qual].dias});
     }catch(e){$('msg').textContent='Não consegui salvar online agora; ficou salvo neste aparelho.'}
   },600);
@@ -264,7 +321,7 @@ async function carregaMes(k){
     const local=(meses[k]&&meses[k].dias)||{};
     meses[k]={dias:Object.assign({},remoto,local)};
     lidos[k]=true;
-    if(Object.keys(local).length)salva(k);
+    if(congela(k)||Object.keys(local).length)salva(k);
     if(k===ym())render();
   }catch(e){}
 }
@@ -273,6 +330,7 @@ async function carregaMes(k){
 function render(){
   $('mes').textContent=MESES[mes]+' '+ano;
   $('titulo').value=cfg.titulo||'';
+  $('tabCli').textContent='· '+cliAtual().nome;
   for(const it of IT){const el=$('p'+it.k);if(document.activeElement!==el)el.value=fmt(cfg.precos[it.k])}
   const prim=new Date(ano,mes,1).getDay(),nd=new Date(ano,mes+1,0).getDate();
   if(selD>nd)selD=nd;
@@ -331,8 +389,7 @@ $('aplica').addEventListener('click',()=>{
   guardaUndo(ds);
   for(const d of ds){const r=dias[d]||{};
     for(const it of IT){const q=mq[it.k]||0,v=num($('mv'+it.k).value);
-      if(q)r[it.k]=q;else delete r[it.k];
-      if(q&&v!==cfg.precos[it.k])r['v'+it.k]=v;else delete r['v'+it.k]}
+      if(q){r[it.k]=q;r['v'+it.k]=v}else{delete r[it.k];delete r['v'+it.k]}}
     if(obs)r.obs=obs;
     if(!IT.some(it=>r[it.k]>0)&&!r.obs)delete dias[d];else dias[d]=r}
   salva(ym());
@@ -371,7 +428,8 @@ function totais(){
 function renderTot(){
   const t=totais();
   $('totT').textContent='Total de '+MESES[mes].toLowerCase();
-  $('totB').innerHTML=IT.map(it=>`<tr><td>${it.nome}</td><td>${t[it.k].q}</td><td>${brl(cfg.precos[it.k])}</td><td>${brl(t[it.k].v)}</td></tr>`).join('');
+  const un=k=>{const ps=[...new Set(Object.values(M().dias).filter(r=>r[k]>0).map(r=>preco(r,k)))];return ps.length>1?'variado':brl(ps.length?ps[0]:cfg.precos[k])};
+  $('totB').innerHTML=IT.map(it=>`<tr><td>${it.nome}</td><td>${t[it.k].q}</td><td>${un(it.k)}</td><td>${brl(t[it.k].v)}</td></tr>`).join('');
   const novo=brl(t.g);
   if($('totG').textContent!==novo&&$('totG').textContent){for(const el of [$('totG'),$('barraV')]){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
   $('totG').textContent=novo;$('barraV').textContent=novo;$('kT').textContent=novo;
@@ -385,7 +443,8 @@ function editaDia(fn){
   const dias=M().dias;
   guardaUndo([selD]);
   const r=dias[selD]||{};fn(r);
-  const vazio=!IT.some(it=>r[it.k]>0)&&!r.obs&&!IT.some(it=>r['v'+it.k]!=null);
+  for(const it of IT)if(r[it.k]>0&&r['v'+it.k]==null)r['v'+it.k]=cfg.precos[it.k];
+  const vazio=!IT.some(it=>r[it.k]>0)&&!r.obs;
   if(vazio)delete dias[selD];else dias[selD]=r;
   salva(ym());
 }
@@ -408,14 +467,14 @@ $('diaRows').addEventListener('click',e=>{
 $('diaRows').addEventListener('input',e=>{
   const id=e.target.id,k=id.slice(1);
   if(id[0]==='q')editaDia(r=>{r[k]=Math.max(0,Math.round(num(e.target.value)))});
-  if(id[0]==='v')editaDia(r=>{const v=num(e.target.value);if(v===cfg.precos[k])delete r['v'+k];else r['v'+k]=v});
+  if(id[0]==='v')editaDia(r=>{r['v'+k]=num(e.target.value)});
   atualizaGrade();
 });
 $('obs').addEventListener('input',e=>{editaDia(r=>{if(e.target.value.trim())r.obs=e.target.value;else delete r.obs});atualizaGrade()});
 $('copiaAnt').addEventListener('click',()=>{
   let d=selD-1;const dias=M().dias;while(d>0&&!dias[d])d--;
   if(d<1){$('msg').textContent='Nenhum dia anterior com lançamento neste mês.';return}
-  const src=JSON.parse(JSON.stringify(dias[d]));delete src.obs;
+  const src=JSON.parse(JSON.stringify(dias[d]));delete src.obs;for(const it of IT)delete src['v'+it.k];
   editaDia(r=>{for(const k in r)delete r[k];Object.assign(r,src)});render();
   $('msg').textContent='Copiado do dia '+d+'.';
 });
@@ -434,11 +493,13 @@ $('next').addEventListener('click',()=>{if(++mes>11){mes=0;ano++}selD=1;render()
 $('copia').addEventListener('click',async()=>{
   await carregaPeriodo();
   const per=periodo(),t=totaisPer(per);
-  let s=`*${cfg.titulo?cfg.titulo+' — ':''}${dstr(per[0])} a ${dstr(per[NDIAS-1])} (30 dias)*\n`;
+  registraFech();
+  let s=`*${cliAtual().nome} — ${dstr(per[0])} a ${dstr(per[NDIAS-1])} (30 dias)*\n${cfg.titulo?cfg.titulo+'\n':''}`;
   per.forEach(dt=>{const r=diaDe(dt);
     const p=IT.filter(it=>r[it.k]>0).map(it=>`${r[it.k]} ${it.nome.toLowerCase()}`).join(', ');
     if(p||r.obs)s+=`${dstr(dt)}: ${p}${r.obs?' ('+r.obs+')':''}\n`});
   s+='\n'+IT.map(it=>`${it.nome}: ${t[it.k].q} = ${brl(t[it.k].v)}`).join('\n')+`\n*Total: ${brl(t.g)}*`;
+  if(usaPix()&&t.g>0)s+=`\n\n*Pix:* ${(cfg.pix.chave||'').trim()}\nPix copia e cola:\n${pixPayload(t.g)}`;
   if(nf&&$('nfInc').checked)s+=`\n${tituloAnexo()} em anexo.`;
   if(NATIVO){try{await Cap.Share.share({text:s,dialogTitle:'Enviar resumo'});return}catch(e){if(String(e).includes('cancel'))return}}
   if(!NATIVO&&navigator.share&&WEBAPP){try{await navigator.share({text:s});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -467,10 +528,10 @@ const MABR=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','d
 const dstr=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
 function iniData(){const v=$('ini').value.split('-').map(Number);return v.length===3&&v[0]?new Date(v[0],v[1]-1,v[2]):new Date(ano,mes,1)}
 function periodo(){const s=iniData();return Array.from({length:NDIAS},(_,i)=>new Date(s.getFullYear(),s.getMonth(),s.getDate()+i))}
-function diaDe(dt){const m=meses[dt.getFullYear()+'-'+pad(dt.getMonth()+1)];return (m&&m.dias[dt.getDate()])||{}}
+function diaDe(dt){const m=meses[mk(dt.getFullYear(),dt.getMonth())];return (m&&m.dias[dt.getDate()])||{}}
 function setIni(dt){$('ini').value=dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());mostraFim()}
 function mostraFim(){const p=periodo();$('fim').textContent='até '+dstr(p[NDIAS-1])+'/'+p[NDIAS-1].getFullYear()}
-async function carregaPeriodo(){const ks=[...new Set(periodo().map(d=>d.getFullYear()+'-'+pad(d.getMonth()+1)))];await Promise.all(ks.map(k=>carregaMes(k)))}
+async function carregaPeriodo(){const ks=[...new Set(periodo().map(d=>mk(d.getFullYear(),d.getMonth())))];await Promise.all(ks.map(k=>carregaMes(k)))}
 function totaisPer(p){const t={};for(const it of IT)t[it.k]={q:0,v:0};
   for(const dt of p){const r=diaDe(dt);for(const it of IT){const q=r[it.k]||0;t[it.k].q+=q;t[it.k].v+=q*preco(r,it.k)}}
   t.g=IT.reduce((s,it)=>s+t[it.k].v,0);return t}
@@ -481,7 +542,8 @@ function desenha(){
   const p=periodo(),prim=p[0].getDay();
   const linhas=Math.ceil((prim+NDIAS)/7),gy=230,ty=gy+40+linhas*ch+30;
   const lista=p.filter(dt=>{const r=diaDe(dt);return IT.some(it=>r[it.k]>0)||r.obs});
-  const dy=ty+424;
+  const PIXH=usaPix()?400:0;
+  const dy=ty+424+PIXH;
   const mx=document.createElement('canvas').getContext('2d');mx.font='600 22px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
   const LIM=W-P-200,X0=P+190;
   const quebra=r=>{const ls=[[]];let xx=X0;for(const it of IT){const q=r[it.k]||0;if(!q)continue;const tx=q+' '+it.nome.toLowerCase();const w=mx.measureText(tx).width+46;if(xx+w-26>LIM&&ls[ls.length-1].length){ls.push([]);xx=X0}ls[ls.length-1].push([it,tx]);xx+=w}return ls};
@@ -497,7 +559,7 @@ function desenha(){
   x.fillStyle='#cfe0ff';x.font=F(800,14);x.textAlign='right';x.fillText('CONTROLE FINANCEIRO',W-P,128);x.fillText('PARA FREELANCERS',W-P,147);x.textAlign='left';
   const fim=p[NDIAS-1];
   x.fillStyle='#fff';x.font=F(800,50);x.fillText(dstr(p[0])+'/'+p[0].getFullYear()+' a '+dstr(fim)+'/'+fim.getFullYear(),P,82);
-  x.fillStyle='#b9cbe6';x.font=F(600,28);x.fillText((cfg.titulo||'Almoço, Janta, Transporte e Trabalho')+' · 30 dias',P,132);
+  x.fillStyle='#b9cbe6';x.font=F(600,28);let sub=cliAtual().nome+(cfg.titulo?' · '+cfg.titulo:'')+' · 30 dias';while(x.measureText(sub).width>W-P*2-200&&sub.length>8)sub=sub.slice(0,-2);x.fillText(sub,P,132);
   let lx=P;x.font=F(700,22);
   for(const it of IT){x.fillStyle=it.cor;x.fillRect(lx,190,20,20);x.fillStyle='#1c1c1e';x.fillText(it.nome,lx+28,208);lx+=x.measureText(it.nome).width+70}
   x.font=F(700,20);x.fillStyle='#6e6e73';
@@ -527,6 +589,18 @@ function desenha(){
   x.fillStyle='#007aff';x.beginPath();x.roundRect(P,gy2,W-P*2,96,18);x.fill();
   x.fillStyle='#fff';x.font=F(700,30);x.fillText('Total',P+24,gy2+60);
   x.font=F(800,50);x.textAlign='right';x.fillText(brl(t.g),W-P-24,gy2+66);x.textAlign='left';
+  if(PIXH){
+    const py=gy2+126,S=320;
+    x.fillStyle='#fff';x.beginPath();x.roundRect(P,py,W-P*2,PIXH-30,18);x.fill();
+    desenhaQR(x,pixPayload(t.g),P+20,py+25,S);
+    const tx=P+S+50;
+    x.fillStyle='#00a868';x.font=F(800,34);x.fillText('Pague com Pix',tx,py+70);
+    x.fillStyle='#1c1c1e';x.font=F(800,44);x.fillText(brl(t.g),tx,py+128);
+    x.fillStyle='#6e6e73';x.font=F(600,22);x.fillText('Abra o app do banco e leia o QR Code',tx,py+175);
+    x.fillText('ou use o Pix copia e cola do resumo.',tx,py+205);
+    x.fillStyle='#1c1c1e';x.font=F(700,22);let ck='Chave: '+(cfg.pix.chave||'').trim();while(x.measureText(ck).width>W-P-tx-20&&ck.length>10)ck=ck.slice(0,-2);x.fillText(ck,tx,py+260);
+    let nm=(cfg.pix.nome||cfg.titulo||'').trim();if(nm){x.font=F(600,22);while(x.measureText(nm).width>W-P-tx-20&&nm.length>6)nm=nm.slice(0,-2);x.fillText(nm,tx,py+292)}
+  }
   if(lista.length){
     x.fillStyle='#1c1c1e';x.font=F(800,30);x.fillText('Detalhe por dia',P,dy+20);
     let y=dy+70;
@@ -592,10 +666,107 @@ $('tNF').addEventListener('click',()=>setTipo('nf',true));$('tCP').addEventListe
 try{const v=JSON.parse(localStorage.getItem(NFK)||'null');if(v&&v.src){$('nfNum').value=v.num||'';setTipo(v.tipo||'nf',false);defineNF(v.src,false)}}catch(e){}
 
 let dl=null,arqPronto=null;
+// ---------- clientes ----------
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cliModo=null,cliDelOk=false;
+function renderCli(){
+  $('cli').innerHTML=cfg.clientes.map(k=>`<option value="${esc(k.id)}"${k.id===cfg.cli?' selected':''}>${esc(k.nome)}</option>`).join('');
+}
+function trocaCli(id){
+  cfg.cli=id;cfg.precos=cliAtual().precos;salva('cfg');
+  undo=null;$('desfaz').disabled=$('desfaz2').disabled=true;
+  if(multi)setMulti(false);
+  renderCli();render();carregaMes(ym());
+}
+function abrePan(modo){cliModo=modo;cliDelOk=false;$('cliPan').hidden=false;$('cliDel').hidden=modo==='novo'||cfg.clientes.length<2;$('cliDel').textContent='Excluir cliente';
+  $('cliNome').value=modo==='novo'?'':cliAtual().nome;$('cliMsg').textContent=modo==='novo'?'O novo cliente começa com a tabela de valores atual. Depois é só ajustar.':'';$('cliNome').focus()}
+$('cli').addEventListener('change',e=>trocaCli(e.target.value));
+$('cliNovo').addEventListener('click',()=>abrePan('novo'));
+$('cliEd').addEventListener('click',()=>abrePan('ed'));
+$('cliX').addEventListener('click',()=>{$('cliPan').hidden=true});
+$('cliOk').addEventListener('click',()=>{
+  const nome=$('cliNome').value.trim();if(!nome){$('cliMsg').textContent='Digite o nome do cliente.';return}
+  if(cliModo==='novo'){const id='c'+Date.now().toString(36);cfg.clientes.push({id,nome,precos:Object.assign({},cfg.precos)});$('cliPan').hidden=true;trocaCli(id);return}
+  cliAtual().nome=nome;salva('cfg');renderCli();render();renderRec();$('cliPan').hidden=true;
+});
+$('cliDel').addEventListener('click',()=>{
+  if(cfg.clientes.length<2)return;
+  if(!cliDelOk){cliDelOk=true;$('cliDel').textContent='Toque de novo para excluir';$('cliMsg').textContent='Isso apaga os lançamentos deste cliente. Salve o projeto antes, se quiser guardar.';return}
+  const id=cfg.cli,pf=pref(id);
+  for(const k of Object.keys(meses))if(cliDaChave(k)===id){if(db&&pf){try{db.doc(base+'/m-'+k).delete()}catch(e){}}delete meses[k];delete lidos[k]}
+  cfg.clientes=cfg.clientes.filter(k=>k.id!==id);cfg.fech=cfg.fech.filter(f=>f.cli!==id);
+  $('cliPan').hidden=true;trocaCli(cfg.clientes[0].id);renderRec();
+});
+
+// ---------- a receber ----------
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const br=s=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+function registraFech(){
+  const p=periodo(),t=totaisPer(p);if(!t.g)return null;
+  const ini=iso(p[0]),fim=iso(p[NDIAS-1]);
+  let f=cfg.fech.find(x=>x.cli===cfg.cli&&x.ini===ini);
+  if(f){f.total=t.g;f.fim=fim}else{f={id:'f'+Date.now().toString(36),cli:cfg.cli,ini,fim,total:t.g,status:'aberto',em:new Date().toISOString()};cfg.fech.push(f)}
+  salva('cfg');renderRec();return f;
+}
+function renderRec(){
+  const ab=cfg.fech.filter(f=>f.status!=='pago'),tot=ab.reduce((s,f)=>s+f.total,0);
+  $('recV').textContent=brl(tot);
+  $('recQ').textContent=ab.length?`${ab.length} fechamento${ab.length>1?'s':''} em aberto`:'nada pendente';
+  const nomeCli=id=>(cfg.clientes.find(k=>k.id===id)||{nome:'—'}).nome;
+  const lista=[...cfg.fech].sort((a,b)=>(a.status==='pago')-(b.status==='pago')||b.ini.localeCompare(a.ini)).slice(0,12);
+  $('recLista').innerHTML=lista.map(f=>`<div class="recI${f.status==='pago'?' pago':''}"><span><b>${brl(f.total)}</b><span class="small">${esc(nomeCli(f.cli))} · ${br(f.ini)} a ${br(f.fim)}${f.status==='pago'?' · pago':''}</span></span>
+    <span class="bt">${f.status==='pago'?`<button data-ab="${f.id}">Desfazer</button>`:`<button class="ok" data-pg="${f.id}">Pago</button>`}<button data-rm="${f.id}" aria-label="Remover fechamento">×</button></span></div>`).join('');
+}
+$('recLista').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.pg||b.dataset.ab||b.dataset.rm,f=cfg.fech.find(x=>x.id===id);if(!f)return;
+  if(b.dataset.pg){f.status='pago';f.pagoEm=new Date().toISOString()}
+  else if(b.dataset.ab){f.status='aberto';delete f.pagoEm}
+  else cfg.fech=cfg.fech.filter(x=>x.id!==id);
+  salva('cfg');renderRec();
+});
+$('recReg').addEventListener('click',async()=>{await carregaPeriodo();const f=registraFech();$('msg').textContent=f?'Fechamento registrado em "A receber".':'Esse período não tem lançamentos.'});
+
+// ---------- Pix ----------
+const semAcento=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim();
+function chavePix(){
+  const p=cfg.pix,c=(p.chave||'').trim();if(!c)return '';
+  if(p.tipo==='cel'){let d=c.replace(/\D/g,'');if(!d)return '';if(!(d.startsWith('55')&&d.length>=12))d='55'+d;return '+'+d}
+  if(p.tipo==='cpf')return c.replace(/\D/g,'');
+  if(p.tipo==='email')return c.toLowerCase();
+  return c;
+}
+function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function pixPayload(valor){
+  const ch=chavePix();if(!ch)return '';
+  const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+  const nome=(semAcento(cfg.pix.nome||cfg.titulo||'RECEBEDOR')||'RECEBEDOR').slice(0,25),cid=(semAcento(cfg.pix.cidade||'')||'BRASIL').slice(0,15);
+  let s=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',ch))+f('52','0000')+f('53','986');
+  if(valor>0)s+=f('54',valor.toFixed(2));
+  s+=f('58','BR')+f('59',nome)+f('60',cid)+f('62',f('05','***'))+'6304';
+  return s+crc16(s);
+}
+const usaPix=()=>!!(cfg.pix.inc&&chavePix());
+function renderPix(){
+  const p=cfg.pix;$('pixTipo').value=p.tipo;$('pixChave').value=p.chave;$('pixNome').value=p.nome;$('pixCid').value=p.cidade;$('pixInc').checked=p.inc!==false;
+  $('pixChave').placeholder={cel:'Celular com DDD, ex.: 11 91234-5678',cpf:'CPF ou CNPJ, só números',email:'seu@email.com',aleat:'Cole a chave aleatória'}[p.tipo];
+  $('pixMsg').textContent=chavePix()?'Pronto: o fechamento sai com QR Code Pix no valor total.':'Sem chave, o fechamento sai sem Pix.';
+}
+for(const [id,k] of [['pixChave','chave'],['pixNome','nome'],['pixCid','cidade']])$(id).addEventListener('input',e=>{cfg.pix[k]=e.target.value;salva('cfg');$('pixMsg').textContent=chavePix()?'Pronto: o fechamento sai com QR Code Pix no valor total.':'Sem chave, o fechamento sai sem Pix.'});
+$('pixTipo').addEventListener('change',e=>{cfg.pix.tipo=e.target.value;salva('cfg');renderPix()});
+$('pixInc').addEventListener('change',e=>{cfg.pix.inc=e.target.checked;salva('cfg')});
+let qrOk=null;
+function carregaQR(){if(window.qrcode)return Promise.resolve();return qrOk||(qrOk=carregaScript('qrcode.js'))}
+function desenhaQR(x,txt,X,Y,S){
+  const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),m=4,u=S/(n+m*2);
+  x.fillStyle='#fff';x.fillRect(X,Y,S,S);x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(Math.floor(X+(c+m)*u),Math.floor(Y+(r+m)*u),Math.ceil(u),Math.ceil(u));
+}
+
 // ---------- salvar / abrir projeto ----------
 function hojeStr(){const h=new Date();return h.getFullYear()+'-'+pad(h.getMonth()+1)+'-'+pad(h.getDate())}
 function pacote(){let anexo=null;try{anexo=JSON.parse(localStorage.getItem(NFK)||'null')}catch(e){}
-  return {app:'CFF',formato:1,salvoEm:new Date().toISOString(),cfg,meses,anexo}}
+  return {app:'CFF',formato:2,salvoEm:new Date().toISOString(),cfg:cfgDoc(),meses,anexo}}
 async function entregaArquivo(blob,nome,titulo){
   if(NATIVO){
     const b64=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
@@ -629,14 +800,15 @@ $('projArq').addEventListener('change',async e=>{
 });
 $('projDesfaz').addEventListener('click',()=>{if(!antesAbrir)return;aplicaPacote(antesAbrir);antesAbrir=null;$('projDesfaz').hidden=true;$('projMsg').textContent='Voltou para como estava antes de abrir.'});
 function aplicaPacote(d){
-  cfg={precos:Object.assign({a:25,j:30,e:150,t:20,v:20},d.cfg.precos||{}),titulo:d.cfg.titulo||''};
+  cfg=normaliza(JSON.parse(JSON.stringify(d.cfg)));
   for(const k of Object.keys(meses))delete meses[k];
   for(const k of Object.keys(d.meses))meses[k]={dias:Object.assign({},d.meses[k].dias||{})};
+  for(const k in meses)congela(k);
   salvaLocal();
   if(db){salva('cfg');for(const k of Object.keys(meses)){lidos[k]=true;salva(k)}}
   try{if(d.anexo&&d.anexo.src){localStorage.setItem(NFK,JSON.stringify(d.anexo));$('nfNum').value=d.anexo.num||'';setTipo(d.anexo.tipo||'nf',false);defineNF(d.anexo.src,false)}
       else{localStorage.removeItem(NFK);nf=null;$('nfBox').hidden=true;$('nfRem').hidden=true;$('nfBtn').textContent='Anexar';$('nfNum').value=''}}catch(e){}
-  render();
+  renderCli();render();renderRec();
 }
 const WEBAPP=!window.claude&&location.protocol==='https:';
 if(WEBAPP&&navigator.share){$('exp').textContent='Enviar imagem pelo WhatsApp';$('copia').textContent='Enviar resumo em texto';$('barraB').textContent='Enviar'}
@@ -650,9 +822,11 @@ if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{
 $('exp').addEventListener('click',async()=>{
   try{await document.fonts.ready}catch(e){}
   await carregaPeriodo();
+  if(usaPix()){try{await carregaQR()}catch(e){}}
+  registraFech();
   const c=desenha();
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
-  const nome=`controle-30-dias-${$('ini').value||ym()}.jpg`;
+  const nome=`CFF-${semAcento(cliAtual().nome).replace(/ +/g,'-').slice(0,30)||'fechamento'}-${$('ini').value||ym()}.jpg`;
   $('img').src=URL.createObjectURL(blob);$('prev2').style.display='block';
   if(NATIVO){
     try{
@@ -675,7 +849,7 @@ $('exp').addEventListener('click',async()=>{
   $('prev2').scrollIntoView({behavior:'smooth'});
 });
 
-render();
+renderCli();renderPix();renderRec();render();
 
 // ---------- banco online (por pessoa) ----------
 if(window.claude&&claude.use)(async()=>{
@@ -685,8 +859,8 @@ if(window.claude&&claude.use)(async()=>{
     const id=await u.id();if(!id)return;
     db=d;base='data/users/'+id;
     const s=await db.doc(base+'/config').get();
-    if(s.exists){const v=s.data();cfg={precos:Object.assign({},cfg.precos,v.precos||{}),titulo:v.titulo||''}}
-    render();
+    if(s.exists){const v=s.data();cfg=normaliza(v.clientes?v:Object.assign({},cfgDoc(),{titulo:v.titulo||cfg.titulo,clientes:[Object.assign({},cfg.clientes[0],{precos:Object.assign({},PADRAO,v.precos||{})})].concat(cfg.clientes.slice(1))}));for(const k in meses)congela(k)}
+    renderCli();render();renderRec();
     await carregaMes(ym());
   }catch(e){}
 })();
