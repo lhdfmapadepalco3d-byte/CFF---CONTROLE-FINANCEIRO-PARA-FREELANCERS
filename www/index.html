@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f16">
 <title>CFF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CFF">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.6));--line:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.6));--card:light-dark(#fff,#2c2c2e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--ac:light-dark(#007aff,#0a84ff);--tint:light-dark(rgba(0,122,255,.10),rgba(10,132,255,.22));--a:#34c759;--j:#5856d6;--e:#ff3b30;--t:#ff9500}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -195,7 +202,8 @@ body{padding-bottom:72px}
 <div class="barra"><span>Total do mês<br><b id="barraV">R$ 0,00</b></span><button id="barraB">Exportar JPEG</button></div>
 <div id="prev2">
   <h2>Imagem gerada</h2>
-  <p class="small">Se o download não abrir, toque e segure a imagem para salvar ou compartilhar.</p>
+  <p class="small">Se o envio não abrir, toque e segure a imagem para salvar ou compartilhar.</p>
+  <button class="primary" id="shareBtn" hidden style="margin-bottom:12px">Enviar imagem</button>
   <img id="img" alt="Calendário do mês em imagem">
 </div>
 </main>
@@ -425,6 +433,7 @@ $('copia').addEventListener('click',async()=>{
   s+='\n'+IT.map(it=>`${it.nome}: ${t[it.k].q} = ${brl(t[it.k].v)}`).join('\n')+`\n*Total: ${brl(t.g)}*`;
   if(nf&&$('nfInc').checked)s+=`\n${tituloAnexo()} em anexo.`;
   if(NATIVO){try{await Cap.Share.share({text:s,dialogTitle:'Enviar resumo'});return}catch(e){if(String(e).includes('cancel'))return}}
+  if(!NATIVO&&navigator.share&&WEBAPP){try{await navigator.share({text:s});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(s);$('msg').textContent='Resumo copiado. Cole no WhatsApp.'}catch(e){$('msg').textContent='Não foi possível copiar neste aparelho.'}
 });
 
@@ -570,7 +579,11 @@ $('nfNum').addEventListener('input',salvaNF);
 $('tNF').addEventListener('click',()=>setTipo('nf',true));$('tCP').addEventListener('click',()=>setTipo('cp',true));
 try{const v=JSON.parse(localStorage.getItem(NFK)||'null');if(v&&v.src){$('nfNum').value=v.num||'';setTipo(v.tipo||'nf',false);defineNF(v.src,false)}}catch(e){}
 
-let dl=null;
+let dl=null,arqPronto=null;
+const WEBAPP=!window.claude&&location.protocol==='https:';
+if(WEBAPP&&navigator.share){$('exp').textContent='Enviar imagem pelo WhatsApp';$('copia').textContent='Enviar resumo em texto';$('barraB').textContent='Enviar'}
+$('shareBtn').addEventListener('click',async()=>{if(!arqPronto)return;try{await navigator.share({files:[arqPronto],title:'Fechamento CFF'});$('shareBtn').hidden=true}catch(e){}});
+if(WEBAPP&&'serviceWorker' in navigator&&!NATIVO)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('perMes').addEventListener('click',()=>setIni(new Date(ano,mes,1)));
 $('perHoje').addEventListener('click',()=>{const h=new Date();setIni(new Date(h.getFullYear(),h.getMonth(),h.getDate()-29))});
 setIni(new Date(ano,mes,1));
@@ -590,6 +603,14 @@ $('exp').addEventListener('click',async()=>{
       await Cap.Share.share({title:'Fechamento CFF',files:[w.uri],dialogTitle:'Enviar imagem'});
       $('msg').textContent='Pronto. Escolha o WhatsApp na lista para enviar.';return;
     }catch(e){if(String(e).toLowerCase().includes('cancel'))return;$('msg').textContent='Não consegui abrir o compartilhamento. A imagem está logo abaixo.'}
+  }
+  if(navigator.canShare){
+    const arq=new File([blob],nome,{type:'image/jpeg'});
+    if(navigator.canShare({files:[arq]})){
+      arqPronto=arq;
+      try{await navigator.share({files:[arq],title:'Fechamento CFF'});$('msg').textContent='Pronto. Escolha o WhatsApp na lista para enviar.';return}
+      catch(e){if(e&&e.name==='AbortError')return;$('shareBtn').hidden=false;$('msg').textContent='Imagem pronta. Toque em "Enviar imagem" logo abaixo.';$('prev2').scrollIntoView({behavior:'smooth'});return}
+    }
   }
   if(dl){try{await dl.save({filename:nome,data:blob});$('msg').textContent='Imagem salva. Abra o WhatsApp e anexe da galeria/arquivos.';return}catch(e){}}
   $('msg').textContent='Imagem pronta logo abaixo: toque e segure para salvar ou compartilhar.';

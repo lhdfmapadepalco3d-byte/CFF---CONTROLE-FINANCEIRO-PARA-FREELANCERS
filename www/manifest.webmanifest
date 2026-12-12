@@ -1,0 +1,17 @@
+{
+  "name": "CFF — Controle Financeiro para Freelancers",
+  "short_name": "CFF",
+  "description": "Almoço, janta, transporte e trabalho no calendário, com fechamento de 30 dias para o WhatsApp.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f16",
+  "theme_color": "#0b0f16",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
