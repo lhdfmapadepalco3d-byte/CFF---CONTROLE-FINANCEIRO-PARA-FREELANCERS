@@ -1,0 +1,28 @@
+name: Criar chave de assinatura (rodar uma vez)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  chave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Gerar chave
+        run: |
+          SENHA=$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 24)
+          keytool -genkeypair -v -keystore cff.jks -alias cff -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$SENHA" -keypass "$SENHA" \
+            -dname "CN=CFF, O=LHDF, C=BR"
+          mkdir chave
+          base64 -w0 cff.jks > chave/KEYSTORE_BASE64.txt
+          cp cff.jks chave/
+          printf 'KEYSTORE_PASSWORD=%s\nKEY_ALIAS=cff\nKEY_PASSWORD=%s\n' "$SENHA" "$SENHA" > chave/senhas.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chave-cff-GUARDE-E-APAGUE
+          path: chave/*
+          retention-days: 1
