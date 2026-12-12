@@ -71,6 +71,19 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 .cliL select{flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;padding:0 8px}
 .cliL select option{color:#1c1c1e}
 .cliPan{max-width:520px;margin-top:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px}
+.notas{margin-top:16px}
+.nTop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.nTop h2{margin:0}
+.nGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.nota{border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;color:#1c1c1e;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.nota textarea{width:100%;min-height:96px;border:0;background:transparent;color:#1c1c1e;font:inherit;font-size:16px;line-height:1.4;resize:none;padding:2px;outline:0;field-sizing:content}
+.nota textarea:focus-visible{box-shadow:0 0 0 2px rgba(0,122,255,.5);border-radius:8px}
+.nota.feita textarea{text-decoration:line-through;opacity:.55}
+.nb{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.nb .cor{width:24px;height:24px;min-height:0;border-radius:50%;padding:0;border:2px solid rgba(0,0,0,.15)}
+.nb .cor.on{border-color:#1c1c1e}
+.nb .ac{min-height:36px;padding:0 10px;font-size:14px;background:rgba(0,0,0,.07);color:#1c1c1e}
+.nb .sp{flex:1}
+.nVazio{color:var(--mute);font-size:15px;padding:6px 0}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mute)}
 </style>
 <div class="top">
@@ -103,6 +116,11 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
     <div class="grid" id="grid" style="margin-top:4px"></div>
     <div class="legend"><span><span class="c ca">A</span> Almoço</span><span><span class="c cj">J</span> Janta</span><span><span class="c ct">I</span> Transporte ida</span><span><span class="c cv">V</span> Transporte volta</span><span><span class="c ce">Tb</span> Trabalho</span><span id="dica">Toque num dia para editar</span></div>
     <div class="acts modo"><button id="modo">Selecionar vários dias</button><button id="uteis" hidden>Seg a sex</button><button id="todos" hidden>Todos</button><button id="nenhum" hidden>Nenhum</button></div>
+    <div class="box notas" id="notasBox">
+      <div class="nTop"><h2 id="notasT">Anotações</h2><button class="primary" id="notaNova">+ Nova anotação</button></div>
+      <div class="nGrid" id="notasG"></div>
+      <p class="small" id="notasMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
   </section>
 
 <style>
@@ -309,7 +327,7 @@ function salva(qual){
   timers[qual]=setTimeout(async()=>{
     try{
       if(qual==='cfg')await db.doc(base+'/config').set(cfgDoc());
-      else if(lidos[qual])await db.doc(base+'/m-'+qual).set({dias:meses[qual].dias});
+      else if(lidos[qual])await db.doc(base+'/m-'+qual).set({dias:meses[qual].dias,notas:meses[qual].notas||[]});
     }catch(e){$('msg').textContent='Não consegui salvar online agora; ficou salvo neste aparelho.'}
   },600);
 }
@@ -317,11 +335,12 @@ async function carregaMes(k){
   if(!db||lidos[k])return;
   try{
     const s=await db.doc(base+'/m-'+k).get();
-    const remoto=s.exists?(s.data().dias||{}):{};
-    const local=(meses[k]&&meses[k].dias)||{};
-    meses[k]={dias:Object.assign({},remoto,local)};
+    const remoto=s.exists?(s.data().dias||{}):{},rn=s.exists?(s.data().notas||[]):[];
+    const local=(meses[k]&&meses[k].dias)||{},ln=(meses[k]&&meses[k].notas)||[];
+    const ids=new Set(ln.map(n=>n.id));
+    meses[k]={dias:Object.assign({},remoto,local),notas:ln.concat(rn.filter(n=>!ids.has(n.id)))};
     lidos[k]=true;
-    if(congela(k)||Object.keys(local).length)salva(k);
+    if(congela(k)||Object.keys(local).length||ln.length)salva(k);
     if(k===ym())render();
   }catch(e){}
 }
@@ -343,7 +362,7 @@ function render(){
     h+=`<button data-d="${d}" class="${has?'has ':''}${!multi&&d===selD?'sel ':''}${multi&&msel.has(d)?'msel ':''}${eHoje?'hoje':''}" aria-label="Dia ${d}"><span class="n">${d}</span><span class="chips">${chips}</span><span class="vt">${totDia(r)?curto(totDia(r)):''}</span></button>`;
   }
   $('grid').innerHTML=h;
-  renderDia();renderTot();
+  renderDia();renderTot();renderNotas();
 }
 function guardaUndo(ds){
   const dias=M().dias;
@@ -666,6 +685,45 @@ $('tNF').addEventListener('click',()=>setTipo('nf',true));$('tCP').addEventListe
 try{const v=JSON.parse(localStorage.getItem(NFK)||'null');if(v&&v.src){$('nfNum').value=v.num||'';setTipo(v.tipo||'nf',false);defineNF(v.src,false)}}catch(e){}
 
 let dl=null,arqPronto=null;
+
+// ---------- anotações (por cliente e mês) ----------
+const NCORES=['#dceaff','#dff6e4','#ffe0e6','#ece4ff','#eef0f3'];
+let notaDel=null;
+function notas(){const m=M();if(!m.notas)m.notas=[];return m.notas}
+function renderNotas(){
+  $('notasT').textContent='Anotações · '+cliAtual().nome+' · '+MESES[mes].toLowerCase();
+  const ns=notas();
+  $('notasG').innerHTML=ns.length?ns.map(n=>`<div class="nota${n.feita?' feita':''}" style="background:${NCORES.includes(n.cor)?n.cor:NCORES[0]}" data-id="${esc(n.id)}">
+    <textarea aria-label="Anotação" placeholder="Escreva aqui…">${esc(n.txt||'')}</textarea>
+    <div class="nb">${NCORES.map(c=>`<button class="cor${c===n.cor?' on':''}" data-cor="${c}" style="background:${c}" aria-label="Cor da anotação"></button>`).join('')}<span class="sp"></span>
+    <button class="ac" data-feita="1">${n.feita?'Reabrir':'Feito'}</button><button class="ac" data-del="1" aria-label="Apagar anotação">Apagar</button></div></div>`).join('')
+    :'<p class="nVazio">Nenhuma anotação neste mês. Toque em "+ Nova anotação" para lembrar combinados, horários, endereços ou valores extras.</p>';
+}
+$('notaNova').addEventListener('click',()=>{
+  const n={id:'n'+Date.now().toString(36),txt:'',cor:NCORES[0],em:new Date().toISOString()};
+  notas().unshift(n);salva(ym());renderNotas();
+  const t=$('notasG').querySelector('textarea');if(t)t.focus();
+});
+$('notasG').addEventListener('input',e=>{
+  if(e.target.tagName!=='TEXTAREA')return;
+  const id=e.target.closest('.nota').dataset.id,n=notas().find(x=>x.id===id);if(!n)return;
+  n.txt=e.target.value;salva(ym());
+});
+$('notasG').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const el=b.closest('.nota'),id=el.dataset.id,ns=notas(),n=ns.find(x=>x.id===id);if(!n)return;
+  if(b.dataset.cor){n.cor=b.dataset.cor;el.style.background=n.cor;el.querySelectorAll('.cor').forEach(c=>c.classList.toggle('on',c===b))}
+  else if(b.dataset.feita){n.feita=!n.feita;el.classList.toggle('feita',n.feita);b.textContent=n.feita?'Reabrir':'Feito'}
+  else if(b.dataset.del){notaDel={k:ym(),n,i:ns.indexOf(n)};ns.splice(ns.indexOf(n),1);renderNotas();
+    $('notasMsg').innerHTML='Anotação apagada. <button class="ac" id="notaVolta" style="min-height:36px">Desfazer</button>'}
+  salva(ym());
+});
+$('notasMsg').addEventListener('click',e=>{
+  if(e.target.id!=='notaVolta'||!notaDel)return;
+  const m=meses[notaDel.k]||(meses[notaDel.k]={dias:{}});if(!m.notas)m.notas=[];
+  m.notas.splice(notaDel.i,0,notaDel.n);salva(notaDel.k);notaDel=null;$('notasMsg').textContent='';renderNotas();
+});
+
 // ---------- clientes ----------
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cliModo=null,cliDelOk=false;
@@ -802,7 +860,7 @@ $('projDesfaz').addEventListener('click',()=>{if(!antesAbrir)return;aplicaPacote
 function aplicaPacote(d){
   cfg=normaliza(JSON.parse(JSON.stringify(d.cfg)));
   for(const k of Object.keys(meses))delete meses[k];
-  for(const k of Object.keys(d.meses))meses[k]={dias:Object.assign({},d.meses[k].dias||{})};
+  for(const k of Object.keys(d.meses))meses[k]={dias:Object.assign({},d.meses[k].dias||{}),notas:(d.meses[k].notas||[]).map(n=>Object.assign({},n))};
   for(const k in meses)congela(k);
   salvaLocal();
   if(db){salva('cfg');for(const k of Object.keys(meses)){lidos[k]=true;salva(k)}}
