@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -81,3 +84,11 @@ jobs:
           name: CFF-android-1.0.${{ github.run_number }}
           path: saida/*
           retention-days: 30
+
+      - name: Publicar em Releases (download direto pelo celular)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="1.0.${{ github.run_number }}"
+          gh release create "v$V" saida/* --title "CFF $V" \
+            --notes "Baixe o arquivo .apk pelo celular e instale. Versão $V." --latest
