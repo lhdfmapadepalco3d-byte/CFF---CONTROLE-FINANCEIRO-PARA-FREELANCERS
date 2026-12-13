@@ -45,6 +45,7 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.kpis div:first-child b{font-size:28px}}
 .marca{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .marca .logo{width:44px;height:44px;flex:none;filter:drop-shadow(0 4px 12px rgba(0,122,255,.45))}
+.marca .by{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:none;color:#7fb6ff;margin-left:4px;vertical-align:middle}
 .marca .cff{display:block;font-size:22px;letter-spacing:.04em;color:#fff;line-height:1}
 .marca span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.25;color:#cfe0ff}
 .nav{display:flex;gap:8px;align-items:center}
@@ -91,7 +92,7 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 <div class="top">
   <div class="hd">
     <div class="hd1">
-    <div class="marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a9bff"/><stop offset="1" stop-color="#0051d5"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg)"/><rect x="7" y="11" width="34" height="30" rx="6" fill="#fff"/><path d="M7 19h34" stroke="#0051d5" stroke-width="2.5"/><path d="M16 7v8M32 7v8" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><text x="24" y="35.5" text-anchor="middle" font-size="14" font-weight="900" letter-spacing="-.3" fill="#0051d5" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">CFF</text></svg><span><b class="cff">CFF</b>Controle financeiro<br>para freelancers</span></div>
+    <div class="marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a9bff"/><stop offset="1" stop-color="#0051d5"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg)"/><rect x="7" y="11" width="34" height="30" rx="6" fill="#fff"/><path d="M7 19h34" stroke="#0051d5" stroke-width="2.5"/><path d="M16 7v8M32 7v8" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><text x="24" y="35.5" text-anchor="middle" font-size="14" font-weight="900" letter-spacing="-.3" fill="#0051d5" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">CFF</text></svg><span><b class="cff">CFF <small class="by">by LHDF</small></b>Controle financeiro<br>para freelancers</span></div>
     <h1>Almoço, Janta, Transporte e Trabalho</h1>
     <p class="sub2">Marque o dia, veja o total na hora e envie o fechamento pelo WhatsApp.</p>
     </div>
@@ -608,7 +609,7 @@ function desenha(){
   x.fillStyle='#f2f2f7';x.fillRect(0,0,W,H);
   const hg=x.createRadialGradient(W*.3,0,20,W*.3,0,W*.9);hg.addColorStop(0,'#24324a');hg.addColorStop(1,'#0b0f16');x.fillStyle=hg;x.fillRect(0,0,W,170);
   logo(x,W-P-76,24,76);
-  x.fillStyle='#cfe0ff';x.font=F(800,14);x.textAlign='right';x.fillText('CONTROLE FINANCEIRO',W-P,128);x.fillText('PARA FREELANCERS',W-P,147);x.textAlign='left';
+  x.fillStyle='#cfe0ff';x.font=F(800,14);x.textAlign='right';x.fillText('CONTROLE FINANCEIRO',W-P,122);x.fillText('PARA FREELANCERS',W-P,140);x.fillStyle='#7fb6ff';x.font=F(700,15);x.fillText('by LHDF',W-P,162);x.textAlign='left';
   const fim=p[NDIAS-1];
   x.fillStyle='#fff';x.font=F(800,50);x.fillText(dstr(p[0])+'/'+p[0].getFullYear()+' a '+dstr(fim)+'/'+fim.getFullYear(),P,82);
   x.fillStyle='#b9cbe6';x.font=F(600,28);let sub=cliAtual().nome+(cfg.titulo?' · '+cfg.titulo:'')+' · 30 dias';while(x.measureText(sub).width>W-P*2-200&&sub.length>8)sub=sub.slice(0,-2);x.fillText(sub,P,132);
