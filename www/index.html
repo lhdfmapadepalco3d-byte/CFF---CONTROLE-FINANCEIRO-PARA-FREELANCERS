@@ -554,6 +554,7 @@ $('copia').addEventListener('click',async()=>{
   s+='\n'+IT.map(it=>`${it.nome}: ${t[it.k].q} = ${brl(t[it.k].v)}`).join('\n')+`\n*Total: ${brl(t.g)}*`;
   if(usaPix()&&t.g>0)s+=`\n\n*Pix:* ${(cfg.pix.chave||'').trim()}\nPix copia e cola:\n${pixPayload(t.g)}`;
   if(nf&&$('nfInc').checked)s+=`\n${tituloAnexo()} em anexo.`;
+  if(DESK){try{await cffDesk.copiarTexto(s);$('msg').textContent='Resumo copiado. No WhatsApp, cole com Ctrl+V.';return}catch(e){}}
   if(NATIVO){try{await Cap.Share.share({text:s,dialogTitle:'Enviar resumo'});return}catch(e){if(String(e).includes('cancel'))return}}
   if(!NATIVO&&navigator.share&&WEBAPP){try{await navigator.share({text:s});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(s);$('msg').textContent='Resumo copiado. Cole no WhatsApp.'}catch(e){$('msg').textContent='Não foi possível copiar neste aparelho.'}
@@ -562,6 +563,9 @@ $('copia').addEventListener('click',async()=>{
 // ---------- app Android (Capacitor) ----------
 const Cap=(window.Capacitor&&window.Capacitor.Plugins)||{};
 const NATIVO=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&Cap.Share&&Cap.Filesystem);
+// computador (instalador Windows): salvar e copiar com os recursos do sistema
+const DESK=!!(window.cffDesk&&window.cffDesk.salvar);
+if(DESK){$('exp').textContent='Salvar e copiar imagem';$('copia').textContent='Copiar resumo em texto';$('barraB').textContent='Exportar';}
 if(NATIVO){$('exp').textContent='Enviar imagem pelo WhatsApp';$('copia').textContent='Enviar resumo em texto';$('barraB').textContent='Enviar';}
 
 // ---------- imagem JPEG ----------
@@ -860,6 +864,12 @@ function hojeStr(){const h=new Date();return h.getFullYear()+'-'+pad(h.getMonth(
 function pacote(){let anexo=null;try{anexo=JSON.parse(localStorage.getItem(NFK)||'null')}catch(e){}
   return {app:'CFF',formato:2,salvoEm:new Date().toISOString(),cfg:cfgDoc(),meses,anexo}}
 async function entregaArquivo(blob,nome,titulo){
+  if(DESK){
+    const b64=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
+    const p=await cffDesk.salvar(nome,b64,{name:titulo,extensions:[nome.split('.').pop()]});
+    if(!p){const e=new Error('cancel');e.name='AbortError';throw e}
+    return 'salvo em '+p;
+  }
   if(NATIVO){
     const b64=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
     const w=await Cap.Filesystem.writeFile({path:nome,data:b64,directory:'CACHE'});
@@ -920,6 +930,15 @@ $('exp').addEventListener('click',async()=>{
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
   const nome=`CFF-${semAcento(cliAtual().nome).replace(/ +/g,'-').slice(0,30)||'fechamento'}-${$('ini').value||ym()}.jpg`;
   $('img').src=URL.createObjectURL(blob);$('prev2').style.display='block';
+  if(DESK){
+    try{
+      const du=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result));f.readAsDataURL(blob)});
+      await cffDesk.copiarImagem(du);
+      const pth=await cffDesk.salvar(nome,du.split(',')[1],{name:'Imagem JPEG',extensions:['jpg']});
+      $('msg').textContent=pth?'Imagem salva em '+pth+' e copiada. No WhatsApp, cole com Ctrl+V.':'Imagem copiada. No WhatsApp, cole com Ctrl+V.';
+    }catch(e){$('msg').textContent='Não consegui salvar. A imagem está logo abaixo: clique com o botão direito para copiar.'}
+    return;
+  }
   if(NATIVO){
     try{
       const b64=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.readAsDataURL(blob)});

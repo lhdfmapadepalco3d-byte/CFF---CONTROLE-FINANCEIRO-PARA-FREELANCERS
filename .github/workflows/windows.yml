@@ -1,0 +1,56 @@
+# Gera o instalador Windows (.exe) do CFF num Windows da nuvem do GitHub.
+# Só roda quando pedido: aba "Actions" › "Gerar instalador Windows" › "Run workflow".
+# O instalador sai em Releases, pronto para baixar.
+name: Gerar instalador Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copiar o app (pasta www)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path app | Out-Null
+          Copy-Item -Recurse -Force ..\www\* app\
+          Remove-Item -Force -ErrorAction SilentlyContinue app\sw.js
+
+      - name: Versão
+        shell: pwsh
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+
+      - name: Gerar instalador .exe (64 bits)
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Publicar em Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "1.0.${{ github.run_number }}"
+          $exe = Get-ChildItem dist\*.exe | Select-Object -First 1
+          gh release create "windows-v$v" "$($exe.FullName)" --title "CFF para Windows $v" --notes "Baixe o CFF-Instalador-$v.exe, abra e siga as telas. Não precisa ser administrador nem instalar mais nada." --latest=false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CFF-Windows
+          path: windows/dist/*.exe
+          retention-days: 30

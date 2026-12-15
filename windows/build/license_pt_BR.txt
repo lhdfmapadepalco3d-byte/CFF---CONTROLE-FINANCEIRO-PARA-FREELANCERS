@@ -1,0 +1,43 @@
+TERMOS DE USO
+
+CFF — Controle Financeiro para Freelancers (com.lhdf.cff) · Desenvolvedor: Luis Henrique da Fonseca (LHDF) · Vigente desde 15 de dezembro de 2026
+
+1. Aceitação
+
+Ao instalar ou usar o CFF ("app"), você concorda com estes termos. Se não concordar, não use o app.
+
+2. O que o app faz
+
+O app ajuda freelancers a registrar, em um calendário, almoço, janta, transporte de ida e volta e diárias de trabalho, calcular totais por cliente, acompanhar valores a receber e gerar fechamentos em imagem ou texto, inclusive com QR Code Pix.
+
+3. Licença de uso
+
+Você recebe uma licença pessoal, não exclusiva e intransferível para usar o app no seu computador, inclusive em trabalhos profissionais. Não é permitido copiar, modificar, descompilar, revender ou redistribuir o app, no todo ou em parte, sem autorização por escrito do autor.
+
+4. Seus dados
+
+Os lançamentos, clientes, anotações e anexos que você cria são seus e ficam salvos somente neste computador. O app não envia seus dados para servidores. Use "Salvar projeto" com frequência para guardar uma cópia de segurança: se o Windows for reinstalado ou os dados do app forem apagados, as informações não salvas não podem ser recuperadas.
+
+5. Valores e Pix
+
+Os cálculos usam os valores que você informa. Confira os totais e os dados do Pix (chave, nome e valor) antes de enviar um fechamento ou receber um pagamento. O app não processa pagamentos: o Pix é feito pelo aplicativo do banco de quem paga.
+
+6. Garantia
+
+O app é fornecido "no estado em que se encontra". Trabalhamos para que funcione bem, mas não garantimos que estará livre de erros ou que atenderá a todas as necessidades.
+
+7. Limitação de responsabilidade
+
+Na medida permitida pela lei, o desenvolvedor não responde por perdas indiretas, lucros cessantes ou perda de dados decorrentes do uso ou da impossibilidade de uso do app. Nada nestes termos limita direitos garantidos ao consumidor pela legislação brasileira.
+
+8. Privacidade
+
+O app não coleta nem envia dados pessoais. Tudo o que você registra permanece no seu computador.
+
+9. Marcas
+
+CFF, LHDF e o logotipo do app pertencem a Luis Henrique da Fonseca. Os demais nomes citados pertencem aos seus donos e são usados apenas para identificação.
+
+10. Contato
+
+lhdfmapadepalco3d@gmail.com

@@ -1,0 +1,59 @@
+{
+  "name": "cff-controle-financeiro",
+  "version": "1.0.0",
+  "description": "CFF — Controle Financeiro para Freelancers",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "author": "Luis Henrique da Fonseca (LHDF)",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.lhdf.cff",
+    "productName": "CFF",
+    "copyright": "© 2026 Luis Henrique da Fonseca (LHDF). Todos os direitos reservados.",
+    "files": ["main.js", "preload.js", "app/**/*", "build/icon.png", "!**/*.map"],
+    "asar": true,
+    "compression": "maximum",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "CFF-Instalador-${version}.exe",
+      "legalTrademarks": "LHDF"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CFF",
+      "uninstallDisplayName": "CFF — Controle Financeiro para Freelancers",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "license": "build/license_pt_BR.txt",
+      "language": "1046",
+      "installerLanguages": ["pt_BR"],
+      "multiLanguageInstaller": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": true
+    }
+  }
+}
