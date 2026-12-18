@@ -157,6 +157,7 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 .recI .bt{display:flex;gap:6px}.recI button{min-height:40px;font-size:14px;padding:0 10px}.recI .ok{background:#34c759;color:#fff}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:8px}
 .fl select{min-height:44px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.perAt{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.perAt button{padding:0 8px}.perAt button.on{background:var(--ac);color:#fff}
 .perl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .perl b{color:var(--ac);white-space:nowrap}
 .sub{display:block;font-size:13px;font-weight:600;color:var(--mute)}
@@ -251,9 +252,11 @@ body{padding-bottom:72px}
     </div>
     <div class="box per">
       <h2>Período da imagem</h2>
-      <p class="small" style="margin:0 0 8px">A imagem e o resumo sempre mostram 30 dias a partir desta data.</p>
-      <div class="perl"><input type="date" id="ini" aria-label="Início do período de 30 dias"><b id="fim"></b></div>
-      <div class="acts"><button id="perMes">Início do mês</button><button id="perHoje">Últimos 30 dias</button></div>
+      <p class="small" style="margin:0 0 8px">Escolha o período que sai na imagem e no resumo.</p>
+      <div class="acts perAt" style="margin:0 0 10px"><button id="perQ1">Primeiros 15 dias</button><button id="perQ2">Últimos 15 dias</button><button id="perHoje">Últimos 30 dias</button><button id="perMes">30 dias desde o dia 1</button></div>
+      <p class="small" style="margin:0 0 6px">Ou escolha a data de início e a duração:</p>
+      <div class="perl"><input type="date" id="ini" aria-label="Início do período"><b id="fim"></b></div>
+      <div class="seg" id="perDur" role="radiogroup" aria-label="Duração do período" style="margin:10px 0 0"><button data-n="15" role="radio" aria-checked="false">15 dias</button><button data-n="30" role="radio" aria-checked="true" class="on">30 dias</button></div>
     </div>
     <div class="acts">
       <button class="primary" id="exp">Exportar JPEG para WhatsApp</button>
@@ -539,15 +542,15 @@ $('desfaz').addEventListener('click',()=>{
 });
 for(const it of IT)$('p'+it.k).addEventListener('input',e=>{cfg.precos[it.k]=num(e.target.value);salva('cfg');renderDia();renderTot()});
 $('titulo').addEventListener('input',e=>{cfg.titulo=e.target.value;salva('cfg')});
-$('prev').addEventListener('click',()=>{if(--mes<0){mes=11;ano--}selD=1;render();carregaMes(ym());setIni(new Date(ano,mes,1))});
-$('next').addEventListener('click',()=>{if(++mes>11){mes=0;ano++}selD=1;render();carregaMes(ym());setIni(new Date(ano,mes,1))});
+$('prev').addEventListener('click',()=>{if(--mes<0){mes=11;ano--}selD=1;render();carregaMes(ym());if(perModo!=='hoje'){if(perModo==='livre')perModo='mes';aplicaModo()}});
+$('next').addEventListener('click',()=>{if(++mes>11){mes=0;ano++}selD=1;render();carregaMes(ym());if(perModo!=='hoje'){if(perModo==='livre')perModo='mes';aplicaModo()}});
 
 // ---------- texto ----------
 $('copia').addEventListener('click',async()=>{
   await carregaPeriodo();
   const per=periodo(),t=totaisPer(per);
   registraFech();
-  let s=`*${cliAtual().nome} — ${dstr(per[0])} a ${dstr(per[NDIAS-1])} (30 dias)*\n${cfg.titulo?cfg.titulo+'\n':''}`;
+  let s=`*${cliAtual().nome} — ${dstr(per[0])} a ${dstr(per[per.length-1])} (${per.length} dias)*\n${cfg.titulo?cfg.titulo+'\n':''}`;
   per.forEach(dt=>{const r=diaDe(dt);
     const p=IT.filter(it=>r[it.k]>0).map(it=>`${r[it.k]} ${it.nome.toLowerCase()}`).join(', ');
     if(p||r.obs)s+=`${dstr(dt)}: ${p}${r.obs?' ('+r.obs+')':''}\n`});
@@ -581,25 +584,38 @@ function logo(x,X,Y,S){
   x.fillStyle='#0051d5';x.font='900 14px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';x.textAlign='center';x.fillText('CFF',24,35.5);x.textAlign='left';
   x.restore();
 }
-// ---------- período de 30 dias ----------
-const NDIAS=30;
+// ---------- período da imagem (15 ou 30 dias, quinzenas) ----------
+let ndias=30,perModo='mes';
 const MABR=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const dstr=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
 function iniData(){const v=$('ini').value.split('-').map(Number);return v.length===3&&v[0]?new Date(v[0],v[1]-1,v[2]):new Date(ano,mes,1)}
-function periodo(){const s=iniData();return Array.from({length:NDIAS},(_,i)=>new Date(s.getFullYear(),s.getMonth(),s.getDate()+i))}
+function periodo(){const s=iniData();return Array.from({length:ndias},(_,i)=>new Date(s.getFullYear(),s.getMonth(),s.getDate()+i))}
 function diaDe(dt){const m=meses[mk(dt.getFullYear(),dt.getMonth())];return (m&&m.dias[dt.getDate()])||{}}
-function setIni(dt){$('ini').value=dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());mostraFim()}
-function mostraFim(){const p=periodo();$('fim').textContent='até '+dstr(p[NDIAS-1])+'/'+p[NDIAS-1].getFullYear()}
+function setIni(dt,n,modo){$('ini').value=dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());if(n)ndias=n;if(modo)perModo=modo;mostraFim()}
+function marcaPer(){
+  for(const [id,m] of [['perQ1','q1'],['perQ2','q2'],['perHoje','hoje'],['perMes','mes']])$(id).classList.toggle('on',perModo===m);
+  $('perDur').querySelectorAll('button').forEach(b=>{const on=+b.dataset.n===ndias;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+}
+function aplicaModo(){
+  const ult=new Date(ano,mes+1,0).getDate();
+  if(perModo==='q1')setIni(new Date(ano,mes,1),15);
+  else if(perModo==='q2')setIni(new Date(ano,mes,16),ult-15);
+  else if(perModo==='hoje'){const h=new Date();setIni(new Date(h.getFullYear(),h.getMonth(),h.getDate()-29),30)}
+  else if(perModo==='mes')setIni(new Date(ano,mes,1),30);
+  marcaPer();carregaPeriodo();
+}
+function mostraFim(){const p=periodo(),f=p[p.length-1];$('fim').textContent='até '+dstr(f)+'/'+f.getFullYear()+' · '+p.length+' dias'}
 async function carregaPeriodo(){const ks=[...new Set(periodo().map(d=>mk(d.getFullYear(),d.getMonth())))];await Promise.all(ks.map(k=>carregaMes(k)))}
 function totaisPer(p){const t={};for(const it of IT)t[it.k]={q:0,v:0};
   for(const dt of p){const r=diaDe(dt);for(const it of IT){const q=r[it.k]||0;t[it.k].q+=q;t[it.k].v+=q*preco(r,it.k)}}
   t.g=IT.reduce((s,it)=>s+t[it.k].v,0);return t}
-$('ini').addEventListener('input',()=>{mostraFim();carregaPeriodo()});
+$('ini').addEventListener('input',()=>{if(perModo!=='livre'){perModo='livre';if(ndias!==15)ndias=30}mostraFim();marcaPer();carregaPeriodo()});
+$('perDur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ndias=+b.dataset.n;perModo='livre';mostraFim();marcaPer();carregaPeriodo()});
 
 function desenha(){
   const W=1080,P=36,cw=(W-P*2)/7,ch=204;
   const p=periodo(),prim=p[0].getDay();
-  const linhas=Math.ceil((prim+NDIAS)/7),gy=230,ty=gy+40+linhas*ch+30;
+  const linhas=Math.ceil((prim+p.length)/7),gy=230,ty=gy+40+linhas*ch+30;
   const lista=p.filter(dt=>{const r=diaDe(dt);return IT.some(it=>r[it.k]>0)||r.obs});
   const PIXH=usaPix()?400:0;
   const dy=ty+424+PIXH;
@@ -616,9 +632,9 @@ function desenha(){
   const hg=x.createRadialGradient(W*.3,0,20,W*.3,0,W*.9);hg.addColorStop(0,'#24324a');hg.addColorStop(1,'#0b0f16');x.fillStyle=hg;x.fillRect(0,0,W,170);
   logo(x,W-P-76,24,76);
   x.fillStyle='#cfe0ff';x.font=F(800,14);x.textAlign='right';x.fillText('CONTROLE FINANCEIRO',W-P,122);x.fillText('PARA FREELANCERS',W-P,140);x.fillStyle='#7fb6ff';x.font=F(700,15);x.fillText('by LHDF',W-P,162);x.textAlign='left';
-  const fim=p[NDIAS-1];
+  const fim=p[p.length-1];
   x.fillStyle='#fff';x.font=F(800,50);x.fillText(dstr(p[0])+'/'+p[0].getFullYear()+' a '+dstr(fim)+'/'+fim.getFullYear(),P,82);
-  x.fillStyle='#b9cbe6';x.font=F(600,28);let sub=cliAtual().nome+(cfg.titulo?' · '+cfg.titulo:'')+' · 30 dias';while(x.measureText(sub).width>W-P*2-200&&sub.length>8)sub=sub.slice(0,-2);x.fillText(sub,P,132);
+  x.fillStyle='#b9cbe6';x.font=F(600,28);let sub=cliAtual().nome+(cfg.titulo?' · '+cfg.titulo:'')+' · '+p.length+' dias';while(x.measureText(sub).width>W-P*2-200&&sub.length>8)sub=sub.slice(0,-2);x.fillText(sub,P,132);
   let lx=P;x.font=F(700,22);
   for(const it of IT){x.fillStyle=it.cor;x.fillRect(lx,190,20,20);x.fillStyle='#1c1c1e';x.fillText(it.nome,lx+28,208);lx+=x.measureText(it.nome).width+70}
   x.font=F(700,20);x.fillStyle='#6e6e73';
@@ -637,7 +653,7 @@ function desenha(){
     if(tem){x.fillStyle='#1c1c1e';x.font=F(800,19);x.textAlign='right';x.fillText(brl(totDia(r)),cx+cw-10,cy+ch-14);x.textAlign='left'}
   });
   const t=totaisPer(p);
-  x.fillStyle='#1c1c1e';x.font=F(800,30);x.fillText('Resumo dos 30 dias',P,ty+10);
+  x.fillStyle='#1c1c1e';x.font=F(800,30);x.fillText('Resumo dos '+p.length+' dias',P,ty+10);
   x.font=F(600,26);
   IT.forEach((it,i)=>{const y=ty+60+i*44;
     x.fillStyle=it.cor;x.fillRect(P,y-20,22,22);
@@ -801,8 +817,8 @@ const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const br=s=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 function registraFech(){
   const p=periodo(),t=totaisPer(p);if(!t.g)return null;
-  const ini=iso(p[0]),fim=iso(p[NDIAS-1]);
-  let f=cfg.fech.find(x=>x.cli===cfg.cli&&x.ini===ini);
+  const ini=iso(p[0]),fim=iso(p[p.length-1]);
+  let f=cfg.fech.find(x=>x.cli===cfg.cli&&x.ini===ini&&x.fim===fim);
   if(f){f.total=t.g;f.fim=fim}else{f={id:'f'+Date.now().toString(36),cli:cfg.cli,ini,fim,total:t.g,status:'aberto',em:new Date().toISOString()};cfg.fech.push(f)}
   salva('cfg');renderRec();return f;
 }
@@ -918,9 +934,8 @@ const WEBAPP=!window.claude&&location.protocol==='https:';
 if(WEBAPP&&navigator.share){$('exp').textContent='Enviar imagem pelo WhatsApp';$('copia').textContent='Enviar resumo em texto';$('barraB').textContent='Enviar'}
 $('shareBtn').addEventListener('click',async()=>{if(!arqPronto)return;try{await navigator.share({files:[arqPronto],title:'Fechamento CFF'});$('shareBtn').hidden=true}catch(e){}});
 if(WEBAPP&&'serviceWorker' in navigator&&!NATIVO)navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('perMes').addEventListener('click',()=>setIni(new Date(ano,mes,1)));
-$('perHoje').addEventListener('click',()=>{const h=new Date();setIni(new Date(h.getFullYear(),h.getMonth(),h.getDate()-29))});
-setIni(new Date(ano,mes,1));
+for(const [id,m] of [['perQ1','q1'],['perQ2','q2'],['perHoje','hoje'],['perMes','mes']])$(id).addEventListener('click',()=>{perModo=m;aplicaModo()});
+setIni(new Date(ano,mes,1),30,'mes');marcaPer();
 $('barraB').addEventListener('click',()=>$('exp').click());
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 $('exp').addEventListener('click',async()=>{
