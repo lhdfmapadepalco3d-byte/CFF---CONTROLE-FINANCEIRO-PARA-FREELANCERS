@@ -84,12 +84,6 @@ jobs:
           fi
           ls -la saida
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CFF-android-1.0.${{ github.run_number }}
-          path: saida/*
-          retention-days: 30
-
       - name: Publicar em Releases (download direto pelo celular)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -97,3 +91,11 @@ jobs:
           V="1.0.${{ github.run_number }}"
           gh release create "v$V" saida/* --title "CFF $V" \
             --notes "Baixe o arquivo .apk pelo celular e instale. Versão $V." --latest
+
+      # cópia de reserva por 5 dias, só se alguma etapa falhar (o normal é baixar em Releases)
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: CFF-android-1.0.${{ github.run_number }}
+          path: saida/*
+          retention-days: 5
