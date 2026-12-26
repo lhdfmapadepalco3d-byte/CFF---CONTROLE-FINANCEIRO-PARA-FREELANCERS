@@ -49,8 +49,10 @@ jobs:
           $exe = Get-ChildItem dist\*.exe | Select-Object -First 1
           gh release create "windows-v$v" "$($exe.FullName)" --title "CFF para Windows $v" --notes "Baixe o CFF-Instalador-$v.exe, abra e siga as telas. Não precisa ser administrador nem instalar mais nada." --latest=false
 
+      # cópia de reserva por 5 dias, só se alguma etapa falhar (o normal é baixar em Releases)
       - uses: actions/upload-artifact@v4
+        if: failure()
         with:
           name: CFF-Windows
           path: windows/dist/*.exe
-          retention-days: 30
+          retention-days: 5
