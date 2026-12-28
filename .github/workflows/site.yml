@@ -3,17 +3,39 @@ name: Atualizar site-app (iPhone)
 on:
   push:
     branches: [main]
-    paths: ['www/**']
+    paths: ['www/**', 'tests/**']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  site:
+  testes:
+    name: Testes automáticos
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar navegador de testes
+        run: pip install pytest playwright && python -m playwright install --with-deps chromium
+      - name: Rodar os testes do CFF
+        run: python -m pytest -q tests
+
+  site:
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Versão (a mesma em Android, Windows e iPhone)
+        run: |
+          N=$(git rev-list --count HEAD); V="1.1.$N"
+          echo "V=$V" >> "$GITHUB_ENV"; echo "N=$N" >> "$GITHUB_ENV"
+          sed -i "s/__CFF_VERSAO__/$V/" www/index.html
+          echo "Versão $V"
       - name: Publicar a pasta www na branch gh-pages
         run: |
           cd www

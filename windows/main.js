@@ -63,6 +63,16 @@ ipcMain.handle("cff:salvar", async (_e, { nome, b64, filtro }) => {
   fs.writeFileSync(r.filePath, Buffer.from(String(b64), "base64"));
   return r.filePath;
 });
+// backup automático semanal em Documentos\CFF\Backups (guarda os 8 mais novos)
+ipcMain.handle("cff:backupAuto", (_e, nome, json) => {
+  const dir = path.join(app.getPath("documents"), "CFF", "Backups");
+  fs.mkdirSync(dir, { recursive: true });
+  const arq = path.join(dir, String(nome || "CFF-backup.json").replace(/[\\/:*?"<>|]/g, "-"));
+  fs.writeFileSync(arq, String(json), "utf8");
+  const velhos = fs.readdirSync(dir).filter(n => /^CFF-backup-.*\.json$/.test(n)).sort().slice(0, -8);
+  for (const n of velhos) { try { fs.unlinkSync(path.join(dir, n)); } catch (e) {} }
+  return arq;
+});
 ipcMain.handle("cff:copiarImagem", (_e, dataUrl) => {
   clipboard.writeImage(nativeImage.createFromDataURL(String(dataUrl)));
   return true;

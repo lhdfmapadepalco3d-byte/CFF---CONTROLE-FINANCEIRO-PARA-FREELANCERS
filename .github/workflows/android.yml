@@ -9,7 +9,21 @@ permissions:
   contents: write
 
 jobs:
+  testes:
+    name: Testes automáticos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar navegador de testes
+        run: pip install pytest playwright && python -m playwright install --with-deps chromium
+      - name: Rodar os testes do CFF
+        run: python -m pytest -q tests
+
   build:
+    needs: testes
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -18,6 +32,15 @@ jobs:
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Versão (a mesma em Android, Windows e iPhone)
+        run: |
+          N=$(git rev-list --count HEAD); V="1.1.$N"
+          echo "V=$V" >> "$GITHUB_ENV"; echo "N=$N" >> "$GITHUB_ENV"
+          sed -i "s/__CFF_VERSAO__/$V/" www/index.html
+          echo "Versão $V"
 
       - uses: actions/setup-node@v4
         with:
@@ -46,8 +69,8 @@ jobs:
 
       - name: Número da versão
         run: |
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          sed -i "s/versionCode 1$/versionCode $((1000 + N))/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"$V\"/" android/app/build.gradle
 
       - name: Compilar
         working-directory: android
@@ -62,7 +85,6 @@ jobs:
       - name: Assinar
         run: |
           mkdir -p saida
-          V="1.0.${{ github.run_number }}"
           if [ -n "$KEY_PASSWORD" ] && { [ -n "$KEYSTORE_BASE64" ] || [ -f assinatura/cff-release.jks.enc ]; }; then
             if [ -n "$KEYSTORE_BASE64" ]; then
               echo "$KEYSTORE_BASE64" | base64 -d > release.jks
@@ -88,14 +110,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="1.0.${{ github.run_number }}"
-          gh release create "v$V" saida/* --title "CFF $V" \
-            --notes "Baixe o arquivo .apk pelo celular e instale. Versão $V." --latest
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" saida/* --clobber
+          else
+            gh release create "v$V" saida/* --title "CFF $V" \
+              --notes "Baixe o arquivo .apk pelo celular e instale. Versão $V." --latest
+          fi
 
       # cópia de reserva por 5 dias, só se alguma etapa falhar (o normal é baixar em Releases)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: CFF-android-1.0.${{ github.run_number }}
+          name: CFF-android-${{ env.V }}
           path: saida/*
           retention-days: 5

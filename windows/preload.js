@@ -3,5 +3,6 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("cffDesk", {
   salvar: (nome, b64, filtro) => ipcRenderer.invoke("cff:salvar", { nome, b64, filtro }),
   copiarImagem: dataUrl => ipcRenderer.invoke("cff:copiarImagem", dataUrl),
-  copiarTexto: t => ipcRenderer.invoke("cff:copiarTexto", t)
+  copiarTexto: t => ipcRenderer.invoke("cff:copiarTexto", t),
+  backupAuto: (nome, json) => ipcRenderer.invoke("cff:backupAuto", nome, json)
 });
