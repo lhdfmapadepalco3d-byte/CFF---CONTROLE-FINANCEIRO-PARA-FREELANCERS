@@ -48,7 +48,7 @@ input{font-size:16px;min-height:44px;border:0;border-radius:10px;background:var(
 .modo{margin-top:10px}.modo #modo.on{background:var(--ac);color:#fff}
 .vt{margin-top:auto;font-size:11px;font-weight:800;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:clip}
 .c{font-size:11px;line-height:16px;color:#fff;border-radius:4px;padding:0 4px;font-weight:800}
-.ca{background:var(--a)}.cj{background:var(--j)}.ce{background:var(--e)}.ct{background:var(--t)}.cv{background:var(--v)}
+
 .cliRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:520px}
 .cliL{grid-column:1/-1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:0 0 0 12px;min-height:44px}
 .cliL span{font-size:13px;color:#b9cbe6;font-weight:600}
@@ -170,3 +170,11 @@ body{padding-bottom:72px}
   .hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:end}
   .hd .cliRow,.hd .cliPan{max-width:none}
 }
+
+.leg{display:contents}.leg>span{display:inline-flex;align-items:center;gap:4px}
+.itPan{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.itR{display:grid;grid-template-columns:34px minmax(0,1fr) 112px 40px;gap:6px;margin-bottom:8px;align-items:center}
+.itR input,.itR select{min-height:40px;font-size:15px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);padding:0 8px;width:100%}
+.itR .cor{width:34px;height:34px;min-height:0;border-radius:50%;padding:0;border:2px solid rgba(0,0,0,.15)}
+.itR button{min-height:40px;padding:0 6px;font-size:13px}
+.itR.oc{opacity:.55}

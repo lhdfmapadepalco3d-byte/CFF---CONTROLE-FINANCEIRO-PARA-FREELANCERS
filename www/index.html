@@ -49,7 +49,7 @@
   <section>
     <div class="wk"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
     <div class="grid" id="grid" style="margin-top:4px"></div>
-    <div class="legend"><span><span class="c ca">A</span> Almoço</span><span><span class="c cj">J</span> Janta</span><span><span class="c ct">I</span> Transporte ida</span><span><span class="c cv">V</span> Transporte volta</span><span><span class="c ce">Tb</span> Trabalho</span><span id="dica">Toque num dia para editar</span></div>
+    <div class="legend"><span id="leg" class="leg"></span><span id="dica">Toque num dia para editar</span></div>
     <div class="acts modo"><button id="modo">Selecionar vários dias</button><button id="uteis" hidden>Seg a sex</button><button id="todos" hidden>Todos</button><button id="nenhum" hidden>Nenhum</button></div>
     <div class="box notas" id="notasBox">
       <div class="nTop"><h2 id="notasT">Anotações</h2><button class="primary" id="notaNova">+ Nova anotação</button></div>
@@ -61,11 +61,14 @@
   <section id="painel">
     <div class="box tab">
       <h2>Tabela de valores <span class="small" id="tabCli"></span></h2>
-      <div class="row"><label><span class="dot" style="background:var(--a)"></span>Almoço</label><input id="pa" inputmode="decimal" aria-label="Valor do almoço"><span class="small">por unidade</span></div>
-      <div class="row"><label><span class="dot" style="background:var(--j)"></span>Janta</label><input id="pj" inputmode="decimal" aria-label="Valor da janta"><span class="small">por unidade</span></div>
-      <div class="row"><label><span class="dot" style="background:var(--t)"></span>Transporte ida</label><input id="pt" inputmode="decimal" aria-label="Valor do transporte de ida"><span class="small">por unidade</span></div>
-      <div class="row"><label><span class="dot" style="background:var(--v)"></span>Transporte volta</label><input id="pv" inputmode="decimal" aria-label="Valor do transporte de volta"><span class="small">por unidade</span></div>
-      <div class="row"><label><span class="dot" style="background:var(--e)"></span>Trabalho</label><input id="pe" inputmode="decimal" aria-label="Valor do trabalho"><span class="small">por unidade</span></div>
+      <div id="tabRows"></div>
+      <div class="acts" style="margin:6px 0 0"><button id="itEd">Editar itens</button></div>
+      <div id="itPan" class="itPan" hidden>
+        <p class="small" style="margin:0 0 8px">Crie os itens que você cobra: por unidade, por dia ou por hora. Cada cliente tem os seus.</p>
+        <div id="itRows"></div>
+        <div class="acts"><button id="itNovo">+ Novo item</button><span id="itExtra" hidden class="ex"><button id="itExtraB">+ Hora extra</button> <input id="itPct" value="50" inputmode="numeric" style="width:54px" aria-label="Percentual da hora extra">%</span><button class="primary" id="itOk">Pronto</button></div>
+        <p class="small" id="itMsg" aria-live="polite" style="margin:6px 0 0"></p>
+      </div>
       <p class="small" style="margin:4px 0 0">Vale para os próximos lançamentos deste cliente. Os dias já lançados guardam o valor da época.</p>
     </div>
 
@@ -140,12 +143,13 @@
       <p class="small" style="margin:8px 0 0">Depois de exportar, toque em “Lançar em A receber”. Marque como pago, ou parcial, quando o cliente pagar.</p>
     </div>
     <div class="box pixb">
-      <h2>Pix para receber</h2>
+      <h2>Pix e dados do recibo</h2>
       <p class="small" style="margin:0 0 10px">Com a sua chave, o fechamento sai com QR Code e Pix copia e cola já no valor total. O cliente paga na hora.</p>
       <label class="fl">Tipo de chave<select id="pixTipo"><option value="cel">Celular</option><option value="cpf">CPF ou CNPJ</option><option value="email">E-mail</option><option value="aleat">Chave aleatória</option></select></label>
       <input id="pixChave" placeholder="Sua chave Pix" aria-label="Chave Pix" autocomplete="off">
       <input id="pixNome" placeholder="Nome de quem recebe" aria-label="Nome de quem recebe" style="margin-top:8px">
       <input id="pixCid" placeholder="Cidade" aria-label="Cidade" style="margin-top:8px">
+      <input id="emDoc" placeholder="Seu CPF ou CNPJ (sai no recibo)" aria-label="CPF ou CNPJ" inputmode="numeric" style="margin-top:8px">
       <label class="chk"><input type="checkbox" id="pixInc" checked> Incluir o Pix no fechamento</label>
       <p class="small" id="pixMsg" aria-live="polite" style="margin:4px 0 0"></p>
     </div>
@@ -172,6 +176,7 @@
     <div class="acts">
       <button class="primary" id="exp">Exportar JPEG para WhatsApp</button>
       <button id="copia">Copiar resumo em texto</button>
+      <button id="fechPdf">Fechamento em PDF</button>
     </div>
     <p class="small" id="msg" aria-live="polite"></p>
     <button id="cobrar" hidden class="cobrar"></button>

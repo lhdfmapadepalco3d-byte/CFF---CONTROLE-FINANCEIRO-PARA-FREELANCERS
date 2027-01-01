@@ -171,3 +171,56 @@ def test_backup_ida_e_volta(pg, tmp_path):
     pg.set_input_files("#projArq", str(arq))
     pg.wait_for_timeout(300)
     assert T(pg, "#kT") == "R$ 150,00" and T(pg, "#totD") == "R$ 10,00"
+
+
+def test_item_por_hora_e_hora_extra(pg):
+    pg.click("#itEd")
+    pg.click("#itNovo")
+    pg.fill("#itRows .itR:last-child .nm", "Hora técnica")
+    pg.select_option("#itRows .itR:last-child .tp", "hora")
+    pg.click("#itExtraB")
+    ks = pg.eval_on_selector_all("#tabRows input", "e=>e.map(x=>x.dataset.k)")
+    hora, extra = ks[-2], ks[-1]
+    pg.fill(f"#p{hora}", "40")
+    assert pg.input_value(f"#p{extra}") == "60,00"
+    pg.click('[data-d="6"]')
+    pg.fill(f"#q{hora}", "2:30")
+    assert T(pg, "#dtotV") == "R$ 100,00"
+    pg.click(f'[data-p="{extra}"]')
+    assert T(pg, "#dtotV") == "R$ 130,00"
+    assert "2,5 h" in T(pg, "#totB")
+
+
+def test_ocultar_item_usado(pg):
+    lanca(pg, "4", "j")
+    pg.click("#itEd")
+    pg.click("#itRows .itR:nth-child(2) .rm")
+    assert "Janta" not in T(pg, "#tabRows")
+    assert T(pg, "#kT") == "R$ 30,00"
+
+
+def test_extenso(pg):
+    src = (Path(__file__).resolve().parent.parent / "www" / "app.js").read_text()
+    a = src.index("function extenso(v){")
+    b = src.index("// ===== PDF do fechamento")
+    fn = src[a:b]
+    e = lambda v: pg.evaluate(f"(()=>{{{fn}; return extenso({v})}})()")
+    assert e(1) == "um real"
+    assert e(150.5) == "cento e cinquenta reais e cinquenta centavos"
+    assert e(1234.01) == "mil duzentos e trinta e quatro reais e um centavo"
+    assert e(2000) == "dois mil reais"
+    assert e(1100) == "mil e cem reais"
+
+
+def test_fechamento_e_recibo_pdf(pg):
+    lanca(pg, "4", "e")
+    pg.fill("#pixNome", "Luis H Fonseca")
+    pg.fill("#emDoc", "123.456.789-00")
+    with pg.expect_download() as d:
+        pg.click("#fechPdf")
+    assert d.value.suggested_filename.endswith(".pdf")
+    pg.click("#recReg")
+    pg.click("#recLista [data-pg]")
+    with pg.expect_download() as d2:
+        pg.click("#recLista [data-rc]")
+    assert "recibo-001" in d2.value.suggested_filename
