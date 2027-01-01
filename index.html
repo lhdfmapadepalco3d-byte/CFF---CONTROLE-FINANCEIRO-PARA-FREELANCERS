@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f16">
+<title>CFF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CFF">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<main>
+<div id="avisoSalvar" class="aviso" hidden role="alert"><b>O CFF não conseguiu salvar neste aparelho.</b><span>O espaço pode estar cheio. Salve o projeto agora para não perder nada.</span><button id="avisoProj">Salvar projeto agora</button></div>
+<div id="avisoBkp" class="aviso av2" hidden role="status"><b id="avisoBkpT">Faz tempo que você não salva um backup.</b><span>Salve o projeto e guarde o arquivo no Drive, no iCloud ou no WhatsApp.</span><div class="acts" style="margin:0"><button id="bkpAgora">Salvar projeto agora</button><button id="bkpDepois">Lembrar depois</button></div></div>
+<div class="top">
+  <div class="hd">
+    <div class="hd1">
+    <div class="marca"><svg class="logo" aria-hidden="true" viewBox="0 0 1024 1024"><defs><linearGradient id="cffS_bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143A66"/><stop offset="1" stop-color="#0A1B33"/></linearGradient><linearGradient id="cffS_az" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FBBFF"/><stop offset="1" stop-color="#2E7BE6"/></linearGradient><linearGradient id="cffS_luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FBBFF" stop-opacity="0.55"/><stop offset="1" stop-color="#6FBBFF" stop-opacity="0.05"/></linearGradient><linearGradient id="cffS_ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F58529"/><stop offset="0.55" stop-color="#DD2A7B"/><stop offset="1" stop-color="#8134AF"/></linearGradient><linearGradient id="cffS_lar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA060"/><stop offset="1" stop-color="#FF6A2B"/></linearGradient><linearGradient id="cffS_verde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5BE3A3"/><stop offset="1" stop-color="#1FB57A"/></linearGradient></defs><rect x="40" y="40" width="944" height="944" rx="212" fill="url(#cffS_bg)"/><rect x="54" y="54" width="916" height="916" rx="198" fill="none" stroke="#3A86E0" stroke-opacity="0.35" stroke-width="6"/><g transform="translate(512 512) scale(2.4) translate(-512 -358)"><rect x="402" y="268" width="220" height="212" rx="30" fill="#EAF2FF"/><path d="M 402 330 L 402 298 A 30 30 0 0 1 432 268 L 592 268 A 30 30 0 0 1 622 298 L 622 330 Z" fill="url(#cffS_az)"/><rect x="448" y="236" width="24" height="60" rx="12" fill="#EAF2FF" stroke="#0A1B33" stroke-opacity="0.25" stroke-width="3"/><rect x="552" y="236" width="24" height="60" rx="12" fill="#EAF2FF" stroke="#0A1B33" stroke-opacity="0.25" stroke-width="3"/><rect x="430" y="378" width="44" height="36" rx="8" fill="#BFD8F5"/><rect x="490" y="378" width="44" height="36" rx="8" fill="#BFD8F5"/><rect x="550" y="378" width="44" height="36" rx="8" fill="#BFD8F5"/><rect x="430" y="430" width="44" height="36" rx="8" fill="#BFD8F5"/><rect x="490" y="430" width="44" height="36" rx="8" fill="url(#cffS_verde)"/><rect x="550" y="430" width="44" height="36" rx="8" fill="#BFD8F5"/></g></svg><span><b class="cff">CFF <small class="by">by LHDF</small></b>Controle financeiro<br>para freelancers</span></div>
+    <h1>Almoço, Janta, Transporte e Trabalho</h1>
+    <p class="sub2">Marque o dia, veja o total na hora e envie o fechamento pelo WhatsApp.</p>
+    </div>
+    <div class="hd2">
+    <div class="cliRow"><label class="cliL"><span>Cliente</span><select id="cli" aria-label="Cliente atual"></select></label><button id="cliNovo">+ Cliente</button><button id="cliEd">Editar</button></div>
+    <div id="cliPan" class="cliPan" hidden>
+      <input id="cliNome" placeholder="Nome do cliente" aria-label="Nome do cliente">
+      <div class="acts"><button class="primary" id="cliOk">Salvar</button><button id="cliX">Cancelar</button><button id="cliDel">Excluir cliente</button></div>
+      <p class="small" id="cliMsg" aria-live="polite" style="margin:6px 0 0;color:#cfe0ff"></p>
+    </div>
+    <input id="titulo" placeholder="Seu nome (sai no fechamento)" aria-label="Seu nome" style="max-width:420px;margin-top:10px">
+    </div>
+  </div>
+  <div class="nav">
+    <button id="prev" aria-label="Mês anterior">‹</button>
+    <b id="mes"></b>
+    <button id="next" aria-label="Próximo mês">›</button>
+  </div>
+  <div class="kpis">
+    <div><small>Total do mês</small><b id="kT">R$ 0,00</b></div>
+    <div><small>Dias trabalhados</small><b id="kD">0</b></div>
+    <div><small>Lucro do mês</small><b id="kM">R$ 0,00</b></div>
+  </div>
+</div>
+<div class="lay">
+  <section>
+    <div class="wk"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+    <div class="grid" id="grid" style="margin-top:4px"></div>
+    <div class="legend"><span id="leg" class="leg"></span><span id="dica">Toque num dia para editar</span></div>
+    <div class="acts modo"><button id="modo">Selecionar vários dias</button><button id="uteis" hidden>Seg a sex</button><button id="todos" hidden>Todos</button><button id="nenhum" hidden>Nenhum</button></div>
+    <div class="box notas" id="notasBox">
+      <div class="nTop"><h2 id="notasT">Anotações</h2><button class="primary" id="notaNova">+ Nova anotação</button></div>
+      <div class="nGrid" id="notasG"></div>
+      <p class="small" id="notasMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <section id="painel">
+    <div class="box tab">
+      <h2>Tabela de valores <span class="small" id="tabCli"></span></h2>
+      <div id="tabRows"></div>
+      <div class="acts" style="margin:6px 0 0"><button id="itEd">Editar itens</button></div>
+      <div id="itPan" class="itPan" hidden>
+        <p class="small" style="margin:0 0 8px">Crie os itens que você cobra: por unidade, por dia ou por hora. Cada cliente tem os seus.</p>
+        <div id="itRows"></div>
+        <div class="acts"><button id="itNovo">+ Novo item</button><span id="itExtra" hidden class="ex"><button id="itExtraB">+ Hora extra</button> <input id="itPct" value="50" inputmode="numeric" style="width:54px" aria-label="Percentual da hora extra">%</span><button class="primary" id="itOk">Pronto</button></div>
+        <p class="small" id="itMsg" aria-live="polite" style="margin:6px 0 0"></p>
+      </div>
+      <p class="small" style="margin:4px 0 0">Vale para os próximos lançamentos deste cliente. Os dias já lançados guardam o valor da época.</p>
+    </div>
+
+    <div class="box" id="dia">
+      <h2 id="diaT"></h2>
+      <div class="row small" style="margin-bottom:4px"><span>Item</span><span>Quantidade</span><span>Valor un.</span></div>
+      <div id="diaRows"></div>
+      <div class="dtot"><span>Total do dia</span><span id="dtotV">R$ 0,00</span></div>
+      <div class="desp">
+        <div class="dTop"><b>Despesas do dia</b><button id="despNova">+ Despesa</button></div>
+        <div id="despRows"></div>
+        <div class="dSub" id="despSub"></div>
+      </div>
+      <input id="obs" placeholder="Observação do dia (opcional)" aria-label="Observação do dia">
+      <div class="acts">
+        <button id="copiaAnt">Repetir dia anterior</button>
+        <button id="limpa">Limpar dia</button>
+        <button id="desfaz" disabled>Desfazer</button>
+      </div>
+    </div>
+
+    <div class="box" id="multi" hidden>
+      <h2 id="multiT">Nenhum dia selecionado</h2>
+      <p class="small" style="margin:0 0 10px">Escolha as quantidades e toque em Aplicar. Substitui o que já estava marcado nesses dias.</p>
+      <div class="row small" style="margin-bottom:4px"><span>Item</span><span>Quantidade</span><span>Valor un.</span></div>
+      <div id="multiRows"></div>
+      <div class="mDesp"><b>Despesa em cada dia (opcional)</b>
+        <div class="dRow"><select id="mdCat" aria-label="Categoria"></select><input id="mdVal" inputmode="decimal" placeholder="R$" aria-label="Valor da despesa por dia"><span></span><input id="mdDesc" class="dd" placeholder="Descrição (opcional)" aria-label="Descrição da despesa"></div>
+        <label class="chk"><input type="checkbox" id="mdReemb"> Cobrar do cliente (reembolso)</label>
+      </div>
+      <div class="dtot"><span>Total da seleção</span><span id="mtotV">R$ 0,00</span></div>
+      <input id="mobs" placeholder="Observação para esses dias (opcional)" aria-label="Observação para os dias selecionados">
+      <div class="acts">
+        <button class="primary" id="aplica" disabled>Aplicar aos dias</button>
+        <button id="limpaSel" disabled>Limpar esses dias</button>
+        <button id="desfaz2" disabled>Desfazer</button>
+      </div>
+    </div>
+
+    <div class="tot">
+      <h2 id="totT">Total do mês</h2>
+      <table><thead><tr><th>Item</th><th>Qtd</th><th>Valor un.</th><th>Total</th></tr></thead><tbody id="totB"></tbody></table>
+      <div class="share" id="share"></div>
+      <div class="big" id="totG"></div>
+      <div class="lucro"><div><span>Despesas</span><b id="totD">R$ 0,00</b></div><div><span>Lucro</span><b id="totL">R$ 0,00</b></div></div>
+    </div>
+    <div class="box gerais">
+      <div class="dTop"><b id="geraisT">Despesas do mês (sem dia)</b><button id="gerNova">+ Despesa</button></div>
+      <p class="small" style="margin:0 0 8px">Gastos do mês todo, como celular, internet ou o DAS do MEI. Entram nas despesas e no lucro.</p>
+      <div id="gerRows"></div>
+      <div class="acts" style="margin:4px 0 0"><button id="gerCopia">Copiar do mês anterior</button></div>
+    </div>
+
+    <div class="box nf" id="nfBoxW">
+      <h2>Nota ou comprovante <span class="small">(opcional)</span></h2>
+      <p class="small" style="margin:0 0 10px">Anexe a nota fiscal da empresa ou a 2ª via da maquininha (comprovante do cartão) para sair junto na imagem exportada. Vale foto, imagem ou PDF.</p>
+      <div class="seg" role="radiogroup" aria-label="Tipo do anexo"><button id="tNF" class="on" role="radio" aria-checked="true">Nota fiscal</button><button id="tCP" role="radio" aria-checked="false">Comprovante da maquininha</button></div>
+      <input type="file" id="nfArq" accept="image/*,application/pdf" hidden>
+      <div class="acts" style="margin:0"><button id="nfBtn">Anexar</button><button id="nfRem" hidden>Remover</button></div>
+      <div id="nfBox" hidden>
+        <img id="nfPrev" alt="Nota fiscal ou comprovante anexado">
+        <input id="nfNum" placeholder="Número da nota (opcional)" aria-label="Número ou código do anexo" inputmode="numeric">
+        <label class="chk"><input type="checkbox" id="nfInc" checked> Incluir na exportação</label>
+      </div>
+      <p class="small" id="nfMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
+    <div class="box rec">
+      <h2>A receber</h2>
+      <div class="recTot"><b id="recV">R$ 0,00</b><span class="small" id="recQ"></span></div>
+      <div id="recLista"></div>
+      <div class="acts"><button id="recReg">Registrar o período da imagem</button></div>
+      <p class="small" style="margin:8px 0 0">Depois de exportar, toque em “Lançar em A receber”. Marque como pago, ou parcial, quando o cliente pagar.</p>
+    </div>
+    <div class="box pixb">
+      <h2>Pix e dados do recibo</h2>
+      <p class="small" style="margin:0 0 10px">Com a sua chave, o fechamento sai com QR Code e Pix copia e cola já no valor total. O cliente paga na hora.</p>
+      <label class="fl">Tipo de chave<select id="pixTipo"><option value="cel">Celular</option><option value="cpf">CPF ou CNPJ</option><option value="email">E-mail</option><option value="aleat">Chave aleatória</option></select></label>
+      <input id="pixChave" placeholder="Sua chave Pix" aria-label="Chave Pix" autocomplete="off">
+      <input id="pixNome" placeholder="Nome de quem recebe" aria-label="Nome de quem recebe" style="margin-top:8px">
+      <input id="pixCid" placeholder="Cidade" aria-label="Cidade" style="margin-top:8px">
+      <input id="emDoc" placeholder="Seu CPF ou CNPJ (sai no recibo)" aria-label="CPF ou CNPJ" inputmode="numeric" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="pixInc" checked> Incluir o Pix no fechamento</label>
+      <p class="small" id="pixMsg" aria-live="polite" style="margin:4px 0 0"></p>
+    </div>
+    <div class="box proj">
+      <h2>Salvar projeto</h2>
+      <p class="small" style="margin:0 0 10px">Guarde um arquivo com todos os lançamentos, valores, nome e o anexo. Serve de backup e para passar o CFF para outro celular. Salve no Google Drive, no iCloud ou mande para você mesmo no WhatsApp.</p>
+      <input type="file" id="projArq" accept=".json,.cff,application/json" hidden>
+      <div class="acts" style="margin:0"><button class="primary" id="projSalva">Salvar projeto</button><button id="projAbre">Abrir projeto</button><button id="projDesfaz" hidden>Desfazer abertura</button></div>
+      <p class="small" id="projMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
+    <div class="box relb">
+      <h2>Relatório anual</h2>
+      <p class="small" style="margin:0 0 10px">Receita, despesas e lucro de cada mês, por cliente ou de todos juntos. Exporta em PDF e em planilha (CSV).</p>
+      <button class="primary" id="relAbre">Abrir relatório anual</button>
+    </div>
+    <div class="box per">
+      <h2>Período da imagem</h2>
+      <p class="small" style="margin:0 0 8px">Escolha o período que sai na imagem e no resumo.</p>
+      <div class="acts perAt" style="margin:0 0 10px"><button id="perQ1">Primeiros 15 dias</button><button id="perQ2">Últimos 15 dias</button><button id="perHoje">Últimos 30 dias</button><button id="perMes">Mês (30 dias)</button></div>
+      <p class="small" style="margin:0 0 6px">Ou escolha a data de início e a duração:</p>
+      <div class="perl"><input type="date" id="ini" aria-label="Início do período"><b id="fim"></b></div>
+      <div class="seg" id="perDur" role="radiogroup" aria-label="Duração do período" style="margin:10px 0 0"><button data-n="15" role="radio" aria-checked="false">15 dias</button><button data-n="30" role="radio" aria-checked="true" class="on">30 dias</button></div>
+    </div>
+    <div class="acts">
+      <button class="primary" id="exp">Exportar JPEG para WhatsApp</button>
+      <button id="copia">Copiar resumo em texto</button>
+      <button id="fechPdf">Fechamento em PDF</button>
+    </div>
+    <p class="small" id="msg" aria-live="polite"></p>
+    <button id="cobrar" hidden class="cobrar"></button>
+  </section>
+</div>
+
+<div class="barra"><span>Total do mês<br><b id="barraV">R$ 0,00</b></span><button id="barraB">Exportar JPEG</button></div>
+<div id="relOv" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="relT">
+  <div class="ovBox">
+    <div class="ovTop"><h2 id="relT">Relatório anual</h2><button id="relX" aria-label="Fechar relatório">Fechar</button></div>
+    <div class="relCtl"><label class="fl">Ano<select id="relAno"></select></label><label class="fl">Cliente<select id="relCli"></select></label></div>
+    <div id="relCont"></div>
+    <div class="acts" style="margin-top:14px"><button class="primary" id="relPdf">Exportar PDF</button><button id="relCsv">Exportar CSV (planilha)</button></div>
+    <p class="small" id="relMsg" aria-live="polite"></p>
+  </div>
+</div>
+<div id="prev2">
+  <h2>Imagem gerada</h2>
+  <p class="small">Se o envio não abrir, toque e segure a imagem para salvar ou compartilhar.</p>
+  <button class="primary" id="shareBtn" hidden style="margin-bottom:12px">Enviar imagem</button>
+  <img id="img" alt="Calendário do mês em imagem">
+</div>
+<p class="ver" id="versao">CFF · versão <span id="verN">1.1.23</span> · by LHDF</p>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
